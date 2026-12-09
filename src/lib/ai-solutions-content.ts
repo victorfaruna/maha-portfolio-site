@@ -108,7 +108,13 @@ export function parseAiSolutionsContent(value: unknown): AiSolutionsContent {
       photos: items(inAction.photos, 'gallery photos', 0, AI_PHOTO_LIMIT, (item): AiGalleryPhoto => {
         const layout = item.layout;
         if (layout !== 'lead' && layout !== 'portrait' && layout !== 'landscape') throw new Error('Choose a valid gallery photo layout.');
-        return { id: itemId(item.id), ...fields(item, aiFields.galleryPhoto), layout };
+        const { src, alt } = fields(item, aiFields.galleryPhoto);
+        // Use the JPEG paths for gallery photos saved before the files were renamed.
+        const photoSrc = src.replace(
+          /^(\/images\/images(?: |%20)for(?: |%20)in(?: |%20)focus\/[a-f0-9-]{36})\.jfif$/i,
+          '$1.jpeg',
+        );
+        return { id: itemId(item.id), src: photoSrc, alt, layout };
       }),
     },
     closing: fields(data.closing, aiFields.closing),

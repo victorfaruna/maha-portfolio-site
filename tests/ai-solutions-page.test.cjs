@@ -102,11 +102,13 @@ test('renders the In Action copy and five supplied photos before the closing quo
   const images = [...inActionSection.matchAll(/<img\b[^>]+>/g)].map(match => match[0]);
   assert.equal(images.length, 5);
   for (const {src, alt} of inAction.photos) {
+    assert.match(src, /\.jpeg$/);
     const image = images.find(tag => tag.includes(encodeURIComponent(src)));
     assert.ok(image, src);
     assert.ok(image.includes(`alt="${alt}"`), src);
     assert.match(image, /sizes="[^"]+"/);
-    assert.ok(fs.existsSync(path.resolve(__dirname, '../public' + src)), src);
+    const bytes = fs.readFileSync(path.resolve(__dirname, '../public' + src));
+    assert.deepEqual(bytes.subarray(0, 3), Buffer.from([0xff, 0xd8, 0xff]), src);
   }
 });
 

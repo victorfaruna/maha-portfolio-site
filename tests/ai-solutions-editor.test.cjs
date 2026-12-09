@@ -41,6 +41,19 @@ test('existing AI Solutions content round-trips with the same anchors and In Act
   assert.equal(defaultAiSolutionsContent.inAction.photos.length, 5);
 });
 
+test('saved In Action photos using the original JFIF paths resolve to JPEG files', () => {
+  const content = structuredClone(defaultAiSolutionsContent);
+  const photos = content.inAction.photos;
+  photos[1].src = photos[1].src.replace(/\.jpeg$/, '.jfif');
+  photos[2].src = photos[2].src.replaceAll(' ', '%20').replace(/\.jpeg$/, '.jfif');
+  photos[3].src = 'https://example.com/other.jfif';
+
+  const saved = schema.parseAiSolutionsContent(content).inAction.photos;
+  assert.equal(saved[1].src, defaultAiSolutionsContent.inAction.photos[1].src);
+  assert.equal(saved[2].src, defaultAiSolutionsContent.inAction.photos[2].src.replaceAll(' ', '%20'));
+  assert.equal(saved[3].src, photos[3].src);
+});
+
 test('AI Solutions rejects unsafe links, colliding anchors, and invalid photo layouts', () => {
   const content = structuredClone(defaultAiSolutionsContent);
   content.closing.ctaHref = 'javascript:alert(1)';

@@ -126,22 +126,22 @@ export const inAction = {
       layout: "lead",
     },
     {
-      src: `${inActionImageDirectory}/7c1c9e4c-b261-42e2-b195-6db50e129475.jfif`,
+      src: `${inActionImageDirectory}/7c1c9e4c-b261-42e2-b195-6db50e129475.jpeg`,
       alt: "Maha Jouini addressing attendees from a podium",
       layout: "portrait",
     },
     {
-      src: `${inActionImageDirectory}/8d339cc1-37b4-44f4-8025-43d9058533c8.jfif`,
+      src: `${inActionImageDirectory}/8d339cc1-37b4-44f4-8025-43d9058533c8.jpeg`,
       alt: "Maha Jouini with two attendees at the continental human rights convening in Gaborone",
       layout: "portrait",
     },
     {
-      src: `${inActionImageDirectory}/3f02eafa-bdde-4de4-a3ac-4d682a7ff586.jfif`,
+      src: `${inActionImageDirectory}/3f02eafa-bdde-4de4-a3ac-4d682a7ff586.jpeg`,
       alt: "Close-up of Maha Jouini speaking at the podium",
       layout: "landscape",
     },
     {
-      src: `${inActionImageDirectory}/dd45f7ec-56b6-4a77-9bd9-7bc7ea28ac02.jfif`,
+      src: `${inActionImageDirectory}/dd45f7ec-56b6-4a77-9bd9-7bc7ea28ac02.jpeg`,
       alt: "Maha Jouini seated beside the Reimagining the Future of Human Rights in Africa event backdrop",
       layout: "landscape",
     },
