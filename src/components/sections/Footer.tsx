@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Send } from "lucide-react";
+import { ContactForm } from "./ContactForm";
 
 export function Footer({ showGradient = false }: { showGradient?: boolean }) {
   return (
@@ -140,60 +140,7 @@ export function Footer({ showGradient = false }: { showGradient?: boolean }) {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="bg-background p-6 md:p-8 border border-border shadow-sm rounded-xl self-start"
           >
-            <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div className="space-y-2 group">
-                  <label className="text-xs uppercase tracking-widest text-foreground/50 group-focus-within:text-brand-navy transition-colors">
-                    First Name
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Jane"
-                    className="w-full bg-transparent border-b border-border pt-2 pb-2 text-base placeholder:text-foreground/30 focus:outline-none focus:border-brand-navy transition-colors text-foreground"
-                  />
-                </div>
-                <div className="space-y-2 group">
-                  <label className="text-xs uppercase tracking-widest text-foreground/50 group-focus-within:text-brand-navy transition-colors">
-                    Last Name
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Doe"
-                    className="w-full bg-transparent border-b border-border pt-2 pb-2 text-base placeholder:text-foreground/30 focus:outline-none focus:border-brand-navy transition-colors text-foreground"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2 group">
-                <label className="text-xs uppercase tracking-widest text-foreground/50 group-focus-within:text-brand-navy transition-colors">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  placeholder="jane@example.com"
-                  className="w-full bg-transparent border-b border-border pt-2 pb-2 text-base placeholder:text-foreground/30 focus:outline-none focus:border-brand-navy transition-colors text-foreground"
-                />
-              </div>
-
-              <div className="space-y-2 group">
-                <label className="text-xs uppercase tracking-widest text-foreground/50 group-focus-within:text-brand-navy transition-colors">
-                  Message
-                </label>
-                <textarea
-                  rows={3}
-                  placeholder="How can we collaborate?"
-                  className="w-full bg-transparent border-b border-border pt-2 pb-2 text-base placeholder:text-foreground/30 focus:outline-none focus:border-brand-navy transition-colors resize-none text-foreground"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full sm:w-fit text-xs px-7 py-3 mt-2 bg-brand-navy text-white font-semibold uppercase tracking-widest hover:bg-brand-navy/90 transition-all duration-300 flex items-center justify-center gap-3 group rounded-lg"
-              >
-                Send Message
-                <Send className="w-4 h-4 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-            </form>
+            <ContactForm />
           </motion.div>
         </div>
 

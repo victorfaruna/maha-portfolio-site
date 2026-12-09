@@ -2,7 +2,9 @@
 
 import { useState, useActionState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Newspaper, AlertCircle, Upload, Globe } from 'lucide-react';
+import { DashboardPageHeader } from '../../../_components/DashboardPageHeader';
+import styles from '../../../dashboard.module.css';
+
 import { createSpeakingItem, updateSpeakingItem } from '@/app/actions/speaking';
 import type { SpeakingItem, SpeakingItemInsert } from '@/lib/supabase/types';
 import { getSpeakingThumbnail, getSpeakingVideoId } from '@/lib/youtube';
@@ -46,35 +48,22 @@ export function PressForm({ item }: PressFormProps) {
   const isYouTube = Boolean(getSpeakingVideoId(source));
 
   return (
-    <div className="max-w-3xl mx-auto py-6 sm:py-8 px-4">
+    <main className={styles.formPage}>
       {/* Back button */}
       <Link
         href="/dashboard/speaking/press"
         className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gray-500 hover:text-gray-900 mb-6 transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" />
+
         Back to Press &amp; Media Archive
       </Link>
 
-      <div className="bg-white border border-gray-100 shadow-sm p-6 sm:p-8">
-        <div className="flex items-center gap-3 mb-6 pb-6 border-b border-gray-100">
-          <div className="w-10 h-10 rounded-full bg-[#EC4899]/10 flex items-center justify-center text-[#EC4899]">
-            <Newspaper className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold text-gray-900">
-              {isEditing ? 'Edit Press Feature' : 'Add New Press Feature'}
-            </h1>
-            <p className="text-xs text-gray-500">
-              Select category to automatically place item in the corresponding carousel row on /speaking.
-            </p>
-          </div>
-        </div>
-
+      <DashboardPageHeader eyebrow="Speaking & media" title={isEditing ? 'Edit press feature' : 'Add a press feature'} description="Add the story, source, and image. Choose a category to place it in the right section of your website." />
+      <div className={styles.formPanel}>
         {/* Error alert */}
         {state?.error && (
           <div className="mb-6 p-4 bg-red-50 border border-red-200 text-sm text-red-700 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+
             <span>{state.error}</span>
           </div>
         )}
@@ -94,13 +83,13 @@ export function PressForm({ item }: PressFormProps) {
               onChange={(e) => setCategory(e.target.value as SpeakingItemInsert['category'])}
               className="w-full px-3.5 py-2.5 text-sm border border-gray-300 focus:outline-none focus:border-[#0B1F4D] bg-white font-medium text-gray-900"
             >
-              <option value="Press Feature">Press Feature (Pertains to PRESS FEATURES row)</option>
-              <option value="Keynote & Talk">Keynote &amp; Talk (Pertains to KEYNOTES &amp; TALKS row)</option>
-              <option value="Podcast & Broadcast">Podcast &amp; Broadcast (Pertains to PODCASTS &amp; BROADCASTS row)</option>
-              <option value="Arabic Media">Arabic Media (Pertains to ARABIC MEDIA row)</option>
+              <option value="Press Feature">Press feature</option>
+              <option value="Keynote & Talk">Keynote &amp; talk</option>
+              <option value="Podcast & Broadcast">Podcast &amp; broadcast</option>
+              <option value="Arabic Media">Arabic media</option>
             </select>
             <p className="text-[11px] text-[#EC4899] font-medium mt-1">
-              ✓ Selecting &quot;{category}&quot; routes this item directly to the matching {category.toUpperCase()} row on the /speaking page.
+              This feature will appear in the {category} collection on your Speaking &amp; Media page.
             </p>
           </div>
 
@@ -176,12 +165,12 @@ export function PressForm({ item }: PressFormProps) {
             <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700">
               Feature Thumbnail Image
             </label>
-            
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <span className="block text-[11px] text-gray-500 mb-1">Option A: Upload Image File</span>
                 <label className="flex items-center justify-center gap-2 px-3 py-2 border border-dashed border-gray-300 hover:border-[#0B1F4D] cursor-pointer bg-slate-50 text-xs font-medium text-gray-700">
-                  <Upload className="w-4 h-4 text-gray-500" />
+
                   <span>Choose file...</span>
                   <input type="file" name="media_file" accept="image/*" className="hidden" />
                 </label>
@@ -236,7 +225,7 @@ export function PressForm({ item }: PressFormProps) {
                 Short Description / Excerpt
               </label>
               <span
-                className={`text-xs font-mono font-medium ${
+                className={`text-xs font-sans font-medium ${
                   isOverLimit ? 'text-red-600 font-bold' : descCount > 150 ? 'text-amber-600' : 'text-gray-400'
                 }`}
               >
@@ -256,7 +245,7 @@ export function PressForm({ item }: PressFormProps) {
             />
             {isOverLimit ? (
               <p className="text-[11px] text-red-600 mt-1 font-medium flex items-center gap-1">
-                <AlertCircle className="w-3 h-3" />
+
                 Description exceeds recommended length limit. Keep within 180 characters so the featured carousel card maintains consistent height.
               </p>
             ) : (
@@ -269,7 +258,7 @@ export function PressForm({ item }: PressFormProps) {
           {/* 8. RTL / Arabic Toggle */}
           <div className="p-4 bg-slate-50 border border-slate-200 rounded flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Globe className="w-4 h-4 text-emerald-600" />
+
               <div>
                 <span className="text-xs font-semibold text-gray-900 block">Is Arabic / RTL Text?</span>
                 <span className="text-[11px] text-gray-500 block">Enable right-to-left layout formatting for Arabic titles &amp; excerpts.</span>
@@ -305,6 +294,6 @@ export function PressForm({ item }: PressFormProps) {
           </div>
         </form>
       </div>
-    </div>
+    </main>
   );
 }

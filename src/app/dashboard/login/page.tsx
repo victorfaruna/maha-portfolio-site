@@ -1,111 +1,46 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState } from 'react';
 import { loginAction } from '@/app/actions/auth';
-import { Loader2 } from 'lucide-react';
+import { submitLoginRequest, type LoginState } from '@/lib/login-request';
+import styles from '../dashboard.module.css';
 
-type State = { error?: string } | undefined;
+const handleLogin = (previousState: LoginState, formData: FormData) =>
+  submitLoginRequest(loginAction, previousState, formData);
 
 export default function LoginPage() {
-  const [state, action, isPending] = useActionState<State, FormData>(
-    loginAction,
-    undefined,
-  );
+  const [state, action, isPending] = useActionState<LoginState, FormData>(handleLogin, undefined);
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        {/* Logo / Brand Header */}
-        <div className="text-center mb-8">
-          <p className="text-xs uppercase tracking-widest text-[#EC4899] font-bold mb-2">
-            Admin Access
-          </p>
-          <h1 className="text-3xl md:text-4xl font-serif text-[#0B1F4D]">
-            Maha Jouini
-          </h1>
-          <p className="text-sm text-[#4A5568] mt-2">
-            Content Management Dashboard
-          </p>
+    <main className={styles.login}>
+      <section className={styles.loginBrand} aria-label="Maha Jouini content studio">
+        <Link href="/" className={styles.loginWordmark}>Maha Jouini</Link>
+        <div className={styles.loginIntroduction}>
+          <p className={styles.eyebrow}>Content studio</p>
+          <h1>A space for<br />your ideas.</h1>
+          <p>Research, perspectives, and conversations.<br />Bring your work together in one place.</p>
+          <div className={styles.loginBrandRule} />
+          <p className={styles.loginBrandNote}>Responsible AI. African leadership.<br />Human-centered change.</p>
         </div>
-
-        {/* Card with Soft Pink Accent Treatment */}
-        <div className="bg-[#FFF5F8] border border-[#EC4899]/25 shadow-xl p-8 rounded-none">
-          <h2 className="text-lg font-serif font-medium text-[#0B1F4D] mb-6 border-b border-[#EC4899]/15 pb-3">
-            Sign In
-          </h2>
-
-          <form action={action} className="space-y-5">
-            {/* Email */}
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="email"
-                className="text-xs font-semibold uppercase tracking-wider text-[#0B1F4D]"
-              >
-                Email Address
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                placeholder="hello@mahajouini.net"
-                className="w-full px-3.5 py-2.5 text-sm border border-[#E2E8F0] bg-white text-[#2D3748] focus:outline-none focus:ring-2 focus:ring-[#EC4899]/25 focus:border-[#EC4899] placeholder:text-gray-400 transition-colors"
-              />
-            </div>
-
-            {/* Password */}
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="password"
-                className="text-xs font-semibold uppercase tracking-wider text-[#0B1F4D]"
-              >
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                placeholder="••••••••"
-                className="w-full px-3.5 py-2.5 text-sm border border-[#E2E8F0] bg-white text-[#2D3748] focus:outline-none focus:ring-2 focus:ring-[#EC4899]/25 focus:border-[#EC4899] placeholder:text-gray-400 transition-colors"
-              />
-            </div>
-
-            {/* Error */}
-            {Boolean(state?.error) && (
-              <div className="px-4 py-3 bg-red-50 border border-red-200 text-sm text-red-700">
-                {typeof state?.error === 'string' && state.error !== '{}'
-                  ? state.error
-                  : typeof (state?.error as any)?.message === 'string'
-                  ? (state?.error as any).message
-                  : 'Invalid email or password.'}
-              </div>
-            )}
-
-            {/* Submit CTA Button */}
-            <button
-              type="submit"
-              disabled={isPending}
-              className="w-full py-3 bg-[#0B1F4D] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#0B1F4D]/90 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2 shadow-sm"
-            >
-              {isPending ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Signing in…
-                </>
-              ) : (
-                'Sign In'
-              )}
-            </button>
+        <span className={styles.loginBrandFooter}>Maha Jouini · Website administration</span>
+      </section>
+      <section className={styles.loginPanel}>
+        <div className={styles.loginFormWrap}>
+          <p className={styles.eyebrow}>Administrator access</p>
+          <h2>Welcome back.</h2>
+          <p className={styles.loginDescription}>Sign in to manage your website content.</p>
+          <form action={action} className={styles.loginForm} aria-busy={isPending}>
+            <div><label htmlFor="email">Email address</label><input id="email" name="email" type="email" autoComplete="email" required placeholder="hello@mahajouini.net" /></div>
+            <div><label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="current-password" required placeholder="Enter your password" /></div>
+            {state?.error && <p role="alert" className={styles.errorNotice}>{state.error === '{}' ? 'Invalid email or password.' : state.error}</p>}
+            <button type="submit" disabled={isPending} className={styles.primaryButton}>{isPending ? 'Signing in...' : 'Sign in'}</button>
           </form>
+          <p className={styles.loginPrivacy}>Private workspace. Access is limited to authorized administrators.</p>
+          <Link href="/" className={styles.loginBack}>Return to website</Link>
         </div>
-
-        <p className="text-center text-xs text-[#4A5568]/60 mt-6">
-          This is a private admin area. Access is restricted.
-        </p>
-      </div>
-    </div>
+        <p className={styles.loginPanelFooter}>Maha Jouini / Content management</p>
+      </section>
+    </main>
   );
 }

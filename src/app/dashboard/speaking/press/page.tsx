@@ -1,6 +1,7 @@
+import { DashboardPageHeader } from '../../_components/DashboardPageHeader';
+import styles from '../../dashboard.module.css';
 import { Suspense } from 'react';
-import Link from 'next/link';
-import { Plus, Newspaper, Globe, Mic, Radio } from 'lucide-react';
+
 import { createServerClient } from '@/lib/supabase/server';
 import { DashboardTable, type ColumnDef, type RowDef } from '../../_components/DashboardTable';
 import { deleteSpeakingItem } from '@/app/actions/speaking';
@@ -59,28 +60,28 @@ function getCategoryBadge(cat: MediaCategory) {
     case 'Keynote & Talk':
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs bg-purple-50 text-purple-700 border border-purple-200 font-semibold rounded-full">
-          <Mic className="w-3 h-3 text-purple-600" />
+
           KEYNOTES &amp; TALKS
         </span>
       );
     case 'Press Feature':
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs bg-pink-50 text-pink-700 border border-pink-200 font-semibold rounded-full">
-          <Newspaper className="w-3 h-3 text-pink-600" />
+
           PRESS FEATURES
         </span>
       );
     case 'Podcast & Broadcast':
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs bg-blue-50 text-blue-700 border border-blue-200 font-semibold rounded-full">
-          <Radio className="w-3 h-3 text-blue-600" />
+
           PODCASTS &amp; BROADCASTS
         </span>
       );
     case 'Arabic Media':
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold rounded-full">
-          <Globe className="w-3 h-3 text-emerald-600" />
+
           ARABIC MEDIA
         </span>
       );
@@ -112,7 +113,7 @@ async function PressArchiveContent({
           {thumbnail ? (
             <img src={thumbnail} alt={p.title} className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-slate-800 text-white/50 text-[9px] font-mono text-center p-1 leading-tight">
+            <div className="w-full h-full flex items-center justify-center bg-slate-800 text-white/50 text-[9px] font-sans text-center p-1 leading-tight">
               {p.outlet}
             </div>
           )}
@@ -140,8 +141,8 @@ async function PressArchiveContent({
     <>
       {/* Flash message */}
       {flash && (
-        <div className="mb-6 px-4 py-3 bg-green-50 border border-green-200 text-sm text-green-700">
-          {flash === 'created' ? '✓ Press feature added successfully.' : '✓ Press feature updated successfully.'}
+        <div role="status" className={styles.notice}>
+          {flash === 'created' ? 'Press feature added successfully.' : 'Press feature updated successfully.'}
         </div>
       )}
 
@@ -151,18 +152,19 @@ async function PressArchiveContent({
         </div>
       ) : isUsingFallback && (
         <div className="mb-6 px-4 py-3 bg-blue-50 border border-blue-200 text-xs text-blue-800">
-          ℹ Displaying initial static media features. Click &quot;Add New Press Feature&quot; to add custom entries to your database.
+          Showing your initial media collection. Select &quot;Add a press feature&quot; to add a new entry.
         </div>
       )}
 
       {/* Table */}
-      <div className="bg-white border border-gray-100 shadow-sm">
+      <div className={styles.panel}>
         <DashboardTable
+          primaryCellIndex={1}
           columns={columns}
           rows={rows}
           editBasePath="/dashboard/speaking/press"
           onDelete={deleteSpeakingItem}
-          emptyMessage="No press features added yet. Click 'Add New Press Feature' to create one."
+          emptyMessage="No press features yet. Select 'Add a press feature' to create your first entry."
         />
       </div>
     </>
@@ -176,24 +178,7 @@ export default function PressArchiveDashboardPage({
 }) {
   return (
     <main className="flex-1 px-4 sm:px-8 py-6 sm:py-8">
-      <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Newspaper className="w-5 h-5 text-[#EC4899]" />
-            <h1 className="text-xl sm:text-2xl font-semibold text-gray-900">Press &amp; Media Archive</h1>
-          </div>
-          <p className="text-sm text-gray-500">
-            Manage media articles, keynote talks, podcasts, and Arabic features categorized in the 4-slot carousel rows.
-          </p>
-        </div>
-        <Link
-          href="/dashboard/speaking/press/new"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-[#0B1F4D] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#0B1F4D]/90 transition-colors shrink-0 self-start sm:self-auto"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          Add New Press Feature
-        </Link>
-      </div>
+      <DashboardPageHeader title="Press &amp; media archive" description="Organize media features, keynotes, podcasts, and Arabic coverage." action={{ href: "/dashboard/speaking/press/new", label: "Add a press feature" }} />
 
       <Suspense fallback={<p role="status" className="border border-gray-100 bg-white px-6 py-10 text-sm text-gray-500">Loading media archive…</p>}>
         <PressArchiveContent searchParams={searchParams} />

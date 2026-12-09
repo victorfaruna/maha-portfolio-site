@@ -1,10 +1,16 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  turbopack: {
+    // The parent folder has its own lockfile; keep file watching inside this app.
+    root: __dirname,
+  },
   // Keep share metadata in <head> even for social apps using an unrecognized
   // crawler or browser user agent; their preview fetchers may not run JavaScript.
   htmlLimitedBots: /.*/,
   experimental: {
+    // Persistent cache compaction stalls requests on this development filesystem.
+    turbopackFileSystemCacheForDev: false,
     serverActions: {
       bodySizeLimit: '20mb',
     },

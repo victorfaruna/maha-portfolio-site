@@ -7,18 +7,20 @@ import { JoinMovement } from "@/components/sections/JoinMovement";
 import { MoonshotMission } from "@/components/sections/MoonshotMission";
 import { FeaturedIn } from "@/components/sections/FeaturedIn";
 import { Footer } from "@/components/sections/Footer";
+import { getPublishedHome } from "@/lib/home-storage";
 
-export default function Home() {
+export default async function Home() {
+  const content = await getPublishedHome();
   return (
     <main className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <Navbar mobileMenuFont="sans" />
-      <Hero />
-      <IntroText />
-      <Purpose />
-      <VisionApproach />
-      <MoonshotMission />
-      <JoinMovement />
-      <FeaturedIn />
+      <Hero content={content.hero} />
+      <IntroText text={content.intro} />
+      <Purpose vision={content.vision} purpose={content.purpose} />
+      <VisionApproach content={content.approach} />
+      <MoonshotMission content={content.mission} />
+      <JoinMovement content={content.movement} />
+      <FeaturedIn content={content.trusted} />
       <Footer showGradient />
     </main>
   );

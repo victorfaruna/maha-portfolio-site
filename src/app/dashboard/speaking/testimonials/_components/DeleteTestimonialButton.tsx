@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Trash2 } from 'lucide-react';
+
 import { deleteTestimonial } from '@/app/actions/testimonials';
 
 export function DeleteTestimonialButton({ id, name }: { id: string; name: string }) {
@@ -23,7 +23,7 @@ export function DeleteTestimonialButton({ id, name }: { id: string; name: string
             } catch { setError('Could not delete this testimonial. Please try again.'); }
           });
         }}>
-        <Trash2 className="size-3.5" strokeWidth={1.75} aria-hidden="true" /> {pending ? 'Deleting…' : 'Delete'}
+         {pending ? 'Deleting…' : 'Delete'}
       </button>
       {error && <p role="alert" className="mt-2 max-w-sm text-xs text-red-700">{error}</p>}
     </div>

@@ -10,6 +10,15 @@ const { renderToStaticMarkup } = require('react-dom/server');
 
 const filename = path.resolve(__dirname, '../src/app/awards/AwardsFellowshipsPage.tsx');
 const source = fs.readFileSync(filename, 'utf8');
+const defaultsSource = fs.readFileSync(path.join(path.dirname(filename), 'content.ts'), 'utf8');
+function loadRegistrations(code) {
+  const exports = {};
+  const result = ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } });
+  new Function('exports', result.outputText)(exports);
+  return exports;
+}
+const { defaultAwardsContent } = loadRegistrations(defaultsSource);
+const homeContent = loadRegistrations(fs.readFileSync(path.resolve(__dirname, '../src/lib/home-content.ts'), 'utf8'));
 const compiled = ts.transpileModule(source, {
   fileName: filename,
   compilerOptions: {
@@ -35,10 +44,11 @@ loaded.require = id => {
   if (id === '@/components/sections/Footer') {
     return { Footer: () => React.createElement('footer') };
   }
+  if (id === '@/lib/home-content') return homeContent;
   return originalRequire(id);
 };
 loaded._compile(compiled.outputText, filename);
-const html = renderToStaticMarkup(React.createElement(loaded.exports.default));
+const html = renderToStaticMarkup(React.createElement(loaded.exports.default, { content: defaultAwardsContent }));
 const text = html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
 
 test('renders every supplied recognition and the separately verified UNESCO programme', () => {
@@ -109,7 +119,7 @@ test('uses local photographs and the complete official winner graphic with alt t
   for (const name of ['maha-jouini-portrait.jpg', 'she-shapes-ai-winner.png']) {
     const asset = path.resolve(__dirname, '../public/images/awards-fellowships', name);
     assert.ok(fs.statSync(asset).size > 100000, `Missing or incomplete asset: ${name}`);
-    assert.ok(source.includes(`/images/awards-fellowships/${name}`));
+    assert.ok(defaultsSource.includes(`/images/awards-fellowships/${name}`));
   }
   const images = [...html.matchAll(/<img\b[^>]+>/g)].map(m => m[0]);
   assert.equal(images.length, 4);
@@ -210,4 +220,16 @@ test('section links and heading labels resolve to unique IDs without animation d
     assert.ok(ids.includes(match[1]), `Unresolved anchor or label: ${match[1]}`);
   }
   assert.doesNotMatch(source, /framer-motion|whileInView|initial=|Sparkles|rounded-|hover:scale|hover:-translate/);
+});
+
+test('featured entries without a source still display their image and description', () => {
+  const content = structuredClone(defaultAwardsContent);
+  const featured = content.fellowships.featured[0];
+  featured.href = '';
+  featured.linkLabel = '';
+  const edited = renderToStaticMarkup(React.createElement(loaded.exports.default, { content }));
+  const card = edited.match(/<article\b[^>]*data-featured-programme[^>]*>[\s\S]*?<\/article>/)[0];
+  assert.ok(card.includes(featured.title));
+  assert.match(card, /<img\b[^>]+>/);
+  assert.doesNotMatch(card, /<a\b/);
 });

@@ -3,8 +3,9 @@
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
+import type { HomeContent } from "@/lib/home-content";
 
-export function Hero() {
+export function Hero({ content }: { content: HomeContent['hero'] }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(true);
 
@@ -21,7 +22,7 @@ export function Hero() {
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <video
           ref={videoRef}
-          src="https://cdn.chainroll.org/maha/YTDown.com_YouTube_Maha-Jouini_Media_HT9GQdHrycg_001_1080p.mp4#t=26"
+          src={content.video}
           autoPlay
           loop
           muted={isMuted}
@@ -69,7 +70,7 @@ export function Hero() {
             className="text-4xl sm:text-6xl md:text-8xl lg:text-9xl text-white font-serif tracking-tight leading-none"
             style={{ textShadow: "0px 4px 12px rgba(0,0,0,0.4)" }}
           >
-            Inclusive AI Is
+            {content.headline}
           </h1>
 
           {/* Line 2: script image */}
@@ -78,12 +79,13 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.2, ease: "easeOut" }}
           >
-            <img
-              src="/images/possible.svg"
-              alt="Possible"
-              className="h-20 md:h-36 w-auto -mt-4 md:-mt-8 mx-auto"
-              style={{ filter: "drop-shadow(2px 4px 6px rgba(0,0,0,0.5))" }}
-            />
+            {content.accentImage ? (
+              // The accent is artwork with a natural aspect ratio and may be hosted on a custom CDN.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={content.accentImage} alt={content.accentText} className="h-20 md:h-36 w-auto -mt-4 md:-mt-8 mx-auto" style={{ filter: "drop-shadow(2px 4px 6px rgba(0,0,0,0.5))" }} />
+            ) : (
+              <p className="font-script text-5xl md:text-8xl text-white">{content.accentText}</p>
+            )}
           </motion.div>
         </motion.div>
       </div>

@@ -18,6 +18,7 @@ function load(relative, mocks = {}) {
   }).outputText;
   const module = { exports: {} };
   new Function('require', 'module', 'exports', code)(specifier => {
+    if (specifier.endsWith('.module.css')) return {};
     if (Object.hasOwn(mocks, specifier)) return mocks[specifier];
     if (specifier.startsWith('@/') || specifier.startsWith('.')) {
       const base = specifier.startsWith('@/') ? path.join(root, 'src', specifier.slice(2)) : path.resolve(path.dirname(filename), specifier);

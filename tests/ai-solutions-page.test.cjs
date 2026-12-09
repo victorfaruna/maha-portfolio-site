@@ -26,6 +26,8 @@ function load(filename) {
     if (id === './content') return load(path.join(root, 'content.ts'));
     if (id === './AiSolutionsExperience') return load(path.join(root, 'AiSolutionsExperience.tsx'));
     if (id === './ParticlePortrait') return load(path.join(root, 'ParticlePortrait.tsx'));
+    if (id === '@/lib/home-content') return load(path.resolve(root, '../../lib/home-content.ts'));
+    if (id === '@/lib/ai-solutions-storage') return { getPublishedAiSolutions: async () => load(path.join(root, 'content.ts')).defaultAiSolutionsContent };
     if (id === '@/components/ui/ParticleImage') return load(path.resolve(root, '../../components/ui/ParticleImage.jsx'));
     if (id.endsWith('.module.css')) return new Proxy({}, {get: (_, key) => key === '__esModule' ? false : String(key)});
     if (id === '@/components/sections/Navbar') return {Navbar: props => React.createElement('header', {'data-mobile-font': props.mobileMenuFont})};
@@ -36,9 +38,13 @@ function load(filename) {
   loaded._compile(compiled.outputText, filename);
   return loaded.exports;
 }
-const {services, principles, initiatives} = load(path.join(root, 'content.ts'));
-const html = renderToStaticMarkup(React.createElement(load(path.join(root, 'page.tsx')).default));
-const text = html.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
+const {inAction, services, principles, initiatives} = load(path.join(root, 'content.ts'));
+let html, text, inActionSection;
+test.before(async () => {
+  html = renderToStaticMarkup(await load(path.join(root, 'page.tsx')).default());
+  text = html.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
+  inActionSection = html.match(/<section id="in-action"[^>]*>[\s\S]*?<\/section>/)?.[0];
+});
 const source = fs.readFileSync(path.join(root, 'AiSolutionsExperience.tsx'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'ai-solutions.module.css'), 'utf8');
 const portraitSource = fs.readFileSync(path.join(root, 'ParticlePortrait.tsx'), 'utf8');
@@ -64,7 +70,7 @@ test('retains all supplied service and initiative content in server-rendered HTM
 test('all headings use Arial and the existing metadata layout remains in place', () => {
   assert.match(html, /<main[^>]*class="[^"]*font-sans/);
   const headings = [...html.matchAll(/<h[1-6]\b([^>]*)>/g)];
-  assert.equal(headings.length, 9);
+  assert.equal(headings.length, 10);
   assert.ok(headings.every(match => /class="[^"]*font-sans/.test(match[1])));
   assert.doesNotMatch(source, /font-serif|font-mono|font-script/);
   assert.match(html, /data-mobile-font="sans"/);
@@ -72,7 +78,7 @@ test('all headings use Arial and the existing metadata layout remains in place',
 });
 
 test('uses the supplied local tech-face image and three uncropped real logos', () => {
-  const images = [...html.matchAll(/<img\b[^>]+>/g)].map(match => match[0]).filter(image => !image.includes(encodeURIComponent('/images/1.jpeg')));
+  const images = [...html.replace(inActionSection, '').matchAll(/<img\b[^>]+>/g)].map(match => match[0]).filter(image => !image.includes(encodeURIComponent('/images/1.jpeg')));
   assert.equal(images.length, 4);
   for (const image of images) {
     assert.match(image, /alt="[^"]+"/);
@@ -85,10 +91,29 @@ test('uses the supplied local tech-face image and three uncropped real logos', (
   }
 });
 
+test('renders the In Action copy and five supplied photos before the closing quote', () => {
+  assert.ok(inActionSection);
+  assert.match(inActionSection, /aria-labelledby="in-action-heading"/);
+  assert.match(inActionSection, /<h2 id="in-action-heading"[^>]*>In Action<\/h2>/);
+  for (const copy of [...inAction.lead, ...inAction.paragraphs]) assert.ok(inActionSection.includes(copy));
+  assert.ok(html.indexOf('id="carthage"') < html.indexOf(inActionSection));
+  assert.ok(html.indexOf(inActionSection) < html.indexOf('aria-label="A people-first approach to AI"'));
+
+  const images = [...inActionSection.matchAll(/<img\b[^>]+>/g)].map(match => match[0]);
+  assert.equal(images.length, 5);
+  for (const {src, alt} of inAction.photos) {
+    const image = images.find(tag => tag.includes(encodeURIComponent(src)));
+    assert.ok(image, src);
+    assert.ok(image.includes(`alt="${alt}"`), src);
+    assert.match(image, /sizes="[^"]+"/);
+    assert.ok(fs.existsSync(path.resolve(__dirname, '../public' + src)), src);
+  }
+});
+
 test('pairs the closing quote with an existing About-page photo in a responsive layout', () => {
   const section = html.match(/<section aria-label="A people-first approach to AI"[\s\S]*?<\/section>/)[0];
   const photo = section.match(/<img\b[^>]+>/)[0];
-  assert.equal([...html.matchAll(/<img\b[^>]+>/g)].length, 5);
+  assert.equal([...section.matchAll(/<img\b[^>]+>/g)].length, 1);
   assert.match(photo, /alt="Maha Jouini speaking at a conference"/);
   assert.ok(photo.includes(encodeURIComponent('/images/1.jpeg')));
   assert.match(photo, /object-cover object-center/);
@@ -98,8 +123,8 @@ test('pairs the closing quote with an existing About-page photo in a responsive 
   assert.match(section, /href="\/work"/);
   assert.match(section, /Start a conversation/);
   assert.match(section, /Maha Jouini<\/p>/);
-  const about = fs.readFileSync(path.resolve(__dirname, '../src/app/about/page.tsx'), 'utf8');
-  assert.ok(about.includes('src="/images/1.jpeg"'));
+  const {defaultAboutContent} = load(path.resolve(__dirname, '../src/lib/about-defaults.ts'));
+  assert.ok(defaultAboutContent.journey.introductoryPhotos.some(photo => photo.src === '/images/1.jpeg'));
   assert.ok(fs.statSync(path.resolve(__dirname, '../public/images/1.jpeg')).size > 10000);
 });
 

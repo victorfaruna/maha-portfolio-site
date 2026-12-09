@@ -2,7 +2,9 @@
 
 import { useState, useActionState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Play, AlertCircle, Video } from 'lucide-react';
+import { DashboardPageHeader } from '../../../_components/DashboardPageHeader';
+import styles from '../../../dashboard.module.css';
+
 import { createSpeakingItem, updateSpeakingItem } from '@/app/actions/speaking';
 import type { SpeakingItem } from '@/lib/supabase/types';
 import { extractYouTubeId, getSpeakingVideoId, getYouTubeThumbnail } from '@/lib/youtube';
@@ -33,35 +35,22 @@ export function VideoForm({ item }: VideoFormProps) {
   const isOverLimit = descCount > MAX_DESCRIPTION_LENGTH;
 
   return (
-    <div className="max-w-3xl mx-auto py-6 sm:py-8 px-4">
+    <main className={styles.formPage}>
       {/* Back button */}
       <Link
         href="/dashboard/speaking/videos"
         className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gray-500 hover:text-gray-900 mb-6 transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" />
+
         Back to Videos
       </Link>
 
-      <div className="bg-white border border-gray-100 shadow-sm p-6 sm:p-8">
-        <div className="flex items-center gap-3 mb-6 pb-6 border-b border-gray-100">
-          <div className="w-10 h-10 rounded-full bg-[#EC4899]/10 flex items-center justify-center text-[#EC4899]">
-            <Play className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold text-gray-900">
-              {isEditing ? 'Edit Watch & Listen Video' : 'Add New Watch & Listen Video'}
-            </h1>
-            <p className="text-xs text-gray-500">
-              Configure video details for the 3-column video section on the /speaking page.
-            </p>
-          </div>
-        </div>
-
+      <DashboardPageHeader eyebrow="Speaking & media" title={isEditing ? 'Edit video' : 'Add a video'} description="Share a talk, interview, or conversation in your Watch & Listen collection." />
+      <div className={styles.formPanel}>
         {/* Error alert */}
         {state?.error && (
           <div className="mb-6 p-4 bg-red-50 border border-red-200 text-sm text-red-700 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+
             <span>{state.error}</span>
           </div>
         )}
@@ -80,11 +69,11 @@ export function VideoForm({ item }: VideoFormProps) {
                 name="video_input"
                 value={videoInput}
                 onChange={(e) => setVideoInput(e.target.value)}
-                placeholder="e.g. https://www.youtube.com/watch?v=PmxVEMKEm16vQY85 or PmxVEMKEm16vQY85"
+                placeholder="Paste a YouTube link or video ID"
                 required
                 className="w-full px-3.5 py-2.5 text-sm border border-gray-300 focus:outline-none focus:border-[#0B1F4D] pr-10"
               />
-              <Video className="w-5 h-5 text-[#EC4899] absolute right-3 top-2.5 pointer-events-none" />
+
             </div>
             <p className="text-[11px] text-gray-400 mt-1">
               Paste the full YouTube URL or just the 11-character video ID.
@@ -99,13 +88,11 @@ export function VideoForm({ item }: VideoFormProps) {
                     alt="Thumbnail preview"
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                    <Play className="w-5 h-5 text-white fill-white" />
-                  </div>
+
                 </div>
                 <div className="text-xs">
-                  <span className="inline-block px-2 py-0.5 bg-green-100 text-green-800 font-mono font-medium rounded text-[10px] mb-1">
-                    ✓ Valid Video ID: {extractedId}
+                  <span className="inline-block px-2 py-0.5 bg-green-100 text-green-800 font-sans font-medium rounded text-[10px] mb-1">
+                    Valid Video ID: {extractedId}
                   </span>
                   <p className="text-gray-500">Thumbnail extracted from YouTube automatically.</p>
                 </div>
@@ -167,7 +154,7 @@ export function VideoForm({ item }: VideoFormProps) {
                 Short Description
               </label>
               <span
-                className={`text-xs font-mono font-medium ${
+                className={`text-xs font-sans font-medium ${
                   isOverLimit ? 'text-red-600 font-bold' : descCount > 100 ? 'text-amber-600' : 'text-gray-400'
                 }`}
               >
@@ -186,7 +173,7 @@ export function VideoForm({ item }: VideoFormProps) {
             />
             {isOverLimit ? (
               <p className="text-[11px] text-red-600 mt-1 font-medium flex items-center gap-1">
-                <AlertCircle className="w-3 h-3" />
+
                 Description exceeds recommended length limit. Truncate text so card layout fits cleanly.
               </p>
             ) : (
@@ -231,6 +218,6 @@ export function VideoForm({ item }: VideoFormProps) {
           </div>
         </form>
       </div>
-    </div>
+    </main>
   );
 }

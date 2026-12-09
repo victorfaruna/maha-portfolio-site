@@ -1,16 +1,9 @@
 import Link from 'next/link';
-import { Pencil } from 'lucide-react';
 import { DeleteButton } from './DeleteButton';
+import styles from '../dashboard.module.css';
 
-export type ColumnDef = {
-  header: string;
-  className?: string;
-};
-
-export type RowDef = {
-  id: string;
-  cells: React.ReactNode[];
-};
+export type ColumnDef = { header: string; className?: string };
+export type RowDef = { id: string; cells: React.ReactNode[] };
 
 type Props = {
   columns: ColumnDef[];
@@ -18,104 +11,36 @@ type Props = {
   editBasePath: string;
   onDelete: (id: string) => Promise<{ error?: string } | void>;
   emptyMessage?: string;
+  primaryCellIndex?: number;
 };
 
-export function DashboardTable({
-  columns,
-  rows,
-  editBasePath,
-  onDelete,
-  emptyMessage = 'No entries yet.',
-}: Props) {
-  if (rows.length === 0) {
-    return (
-      <div className="text-center py-16 text-sm text-gray-400 border border-dashed border-gray-200">
-        {emptyMessage}
-      </div>
-    );
-  }
+export function DashboardTable({ columns, rows, editBasePath, onDelete, emptyMessage = 'No entries yet.', primaryCellIndex = 0 }: Props) {
+  const actions = (row: RowDef) => (
+    <div className={styles.rowActions}>
+      <Link href={`${editBasePath}/${row.id}/edit`} className={styles.editButton}>Edit</Link>
+      <DeleteButton id={row.id} onDelete={onDelete} />
+    </div>
+  );
 
   return (
-    <>
-      {/* Desktop Table */}
-      <div className="hidden sm:block overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-100 text-sm">
-          <thead>
-            <tr className="bg-gray-50">
-              {columns.map((col, i) => (
-                <th
-                  key={i}
-                  className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 ${col.className ?? ''}`}
-                >
-                  {col.header}
-                </th>
-              ))}
-              <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100 bg-white">
-            {rows.map((row) => (
-              <tr key={row.id} className="hover:bg-gray-50 transition-colors">
-                {row.cells.map((cell, i) => (
-                  <td key={i} className={`px-4 py-3 text-gray-700 ${columns[i]?.className ?? ''}`}>
-                    {cell}
-                  </td>
-                ))}
-                <td className="px-4 py-3 text-right">
-                  <div className="flex items-center justify-end gap-2">
-                    <Link
-                      href={`${editBasePath}/${row.id}/edit`}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0B1F4D] border border-[#0B1F4D]/20 hover:bg-[#0B1F4D] hover:text-white transition-all duration-200"
-                    >
-                      <Pencil className="w-3 h-3" />
-                      Edit
-                    </Link>
-                    <DeleteButton id={row.id} onDelete={onDelete} />
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Mobile Card List */}
-      <div className="sm:hidden divide-y divide-gray-100">
-        {rows.map((row) => (
-          <div key={row.id} className="bg-white px-4 py-4 space-y-2">
-            {/* First cell = title, shown prominently */}
-            <div className="font-medium text-gray-900 text-sm pr-4">
-              {row.cells[0]}
-            </div>
-
-            {/* Remaining cells shown as label: value pairs */}
-            <div className="flex flex-wrap gap-x-4 gap-y-1">
-              {row.cells.slice(1).map((cell, i) => (
-                <div key={i} className="text-xs text-gray-500">
-                  <span className="font-semibold text-gray-400 uppercase tracking-wider mr-1">
-                    {columns[i + 1]?.header}:
-                  </span>
-                  {cell}
-                </div>
-              ))}
-            </div>
-
-            {/* Actions */}
-            <div className="flex items-center gap-2 pt-1">
-              <Link
-                href={`${editBasePath}/${row.id}/edit`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0B1F4D] border border-[#0B1F4D]/20 hover:bg-[#0B1F4D] hover:text-white transition-all duration-200"
-              >
-                <Pencil className="w-3 h-3" />
-                Edit
-              </Link>
-              <DeleteButton id={row.id} onDelete={onDelete} />
-            </div>
-          </div>
-        ))}
-      </div>
-    </>
+    <div className={styles.tableBlock}>
+      <div className={styles.panelHeader}><h2>{rows.length} {rows.length === 1 ? 'entry' : 'entries'}</h2><span className={styles.panelMeta}>Content library</span></div>
+      {rows.length === 0 ? <p className={styles.emptyState}>{emptyMessage}</p> : <>
+        <div className={styles.tableDesktop}>
+          <table className={styles.table}>
+            <caption className="sr-only">Content entries and editing actions</caption>
+            <thead><tr>{columns.map((column, index) => <th scope="col" key={index} className={column.className}>{column.header}</th>)}<th scope="col">Actions</th></tr></thead>
+            <tbody>{rows.map((row) => <tr key={row.id}>{row.cells.map((cell, index) => <td key={index} className={columns[index]?.className}>{cell}</td>)}<td>{actions(row)}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <div className={styles.tableMobile}>
+          {rows.map((row) => <article key={row.id} className={styles.mobileRow}>
+            <div className={styles.mobileRowTitle}>{row.cells[primaryCellIndex]}</div>
+            <dl>{row.cells.map((cell, index) => index === primaryCellIndex ? null : <div key={index}><dt>{columns[index]?.header}</dt><dd>{cell}</dd></div>)}</dl>
+            {actions(row)}
+          </article>)}
+        </div>
+      </>}
+    </div>
   );
 }

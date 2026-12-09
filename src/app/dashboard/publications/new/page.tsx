@@ -2,7 +2,8 @@
 
 import { useActionState, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { DashboardPageHeader } from '../../_components/DashboardPageHeader';
+
 import { createPublication } from '@/app/actions/publications';
 import { FormField, inputClass, textareaClass } from '../../_components/FormField';
 import { RichTextEditor } from '../../_components/RichTextEditor';
@@ -34,14 +35,11 @@ export default function NewPublicationPage() {
         href="/dashboard/publications"
         className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-800 mb-6 transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" />
+
         Back to Publications
       </Link>
 
-      <h1 className="text-xl sm:text-2xl font-semibold text-gray-900 mb-1">New Publication Article</h1>
-      <p className="text-sm text-gray-500 mb-6 sm:mb-8">
-        Write a new publication or article to publish on the Research &amp; Publications page.
-      </p>
+      <DashboardPageHeader title="New publication" description="Write an article, paper, or policy brief for your Research & Publications collection." />
 
       <form action={action} className="space-y-6 bg-white border border-gray-100 shadow-sm p-4 sm:p-8">
         {/* Hidden Content Field */}
@@ -176,7 +174,7 @@ export default function NewPublicationPage() {
           >
             {isPending ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" /> Saving…
+                 Saving…
               </>
             ) : (
               'Publish Article'

@@ -1,5 +1,6 @@
-import Link from 'next/link';
-import { Plus, Play, ExternalLink } from 'lucide-react';
+import { DashboardPageHeader } from '../../_components/DashboardPageHeader';
+import styles from '../../dashboard.module.css';
+
 import { createAnonServerClient } from '@/lib/supabase/server';
 import { DashboardTable, type ColumnDef, type RowDef } from '../../_components/DashboardTable';
 import { deleteSpeakingItem } from '@/app/actions/speaking';
@@ -75,7 +76,7 @@ export default async function WatchAndListenDashboardPage({
             <img src={thumbUrl} alt={v.title} className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-slate-800 text-white">
-              <Play className="w-4 h-4" />
+              <span className="text-xs">Video</span>
             </div>
           )}
         </div>,
@@ -89,13 +90,13 @@ export default async function WatchAndListenDashboardPage({
             href={`https://www.youtube.com/watch?v=${videoId}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline font-mono"
+            className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline font-sans"
           >
             {videoId}
-            <ExternalLink className="w-3 h-3" />
+
           </a>
         ) : (
-          <span key="yt" className="text-xs text-gray-400 font-mono">No video ID</span>
+          <span key="yt" className="text-xs text-gray-400 font-sans">No video ID</span>
         ),
         v.year || '—',
       ],
@@ -105,46 +106,30 @@ export default async function WatchAndListenDashboardPage({
   return (
     <main className="flex-1 px-4 sm:px-8 py-6 sm:py-8">
       {/* Header */}
-      <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Play className="w-5 h-5 text-[#EC4899]" />
-            <h1 className="text-xl sm:text-2xl font-semibold text-gray-900">Watch &amp; Listen (YouTube Videos)</h1>
-          </div>
-          <p className="text-sm text-gray-500">
-            Manage video highlights, keynotes, and interviews featured in the 3-column &quot;Watch &amp; Listen&quot; section.
-          </p>
-        </div>
-        <Link
-          href="/dashboard/speaking/videos/new"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-[#0B1F4D] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#0B1F4D]/90 transition-colors shrink-0 self-start sm:self-auto"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          Add New Video
-        </Link>
-      </div>
+      <DashboardPageHeader title="Watch &amp; listen" description="Manage recorded talks, interviews, and video conversations." action={{ href: "/dashboard/speaking/videos/new", label: "Add a video" }} />
 
       {/* Flash message */}
       {flash && (
-        <div className="mb-6 px-4 py-3 bg-green-50 border border-green-200 text-sm text-green-700">
-          {flash === 'created' ? '✓ Video added successfully.' : '✓ Video updated successfully.'}
+        <div role="status" className={styles.notice}>
+          {flash === 'created' ? 'Video added successfully.' : 'Video updated successfully.'}
         </div>
       )}
 
       {isUsingFallback && (
         <div className="mb-6 px-4 py-3 bg-blue-50 border border-blue-200 text-xs text-blue-800">
-          ℹ Displaying initial static videos. Click &quot;Add New Video&quot; to save custom videos directly to your Supabase database.
+          Showing your initial video collection. Select &quot;Add a video&quot; to add a new entry.
         </div>
       )}
 
       {/* Table */}
-      <div className="bg-white border border-gray-100 shadow-sm">
+      <div className={styles.panel}>
         <DashboardTable
+          primaryCellIndex={1}
           columns={columns}
           rows={rows}
           editBasePath="/dashboard/speaking/videos"
           onDelete={deleteSpeakingItem}
-          emptyMessage="No videos added yet. Click 'Add New Video' to create one."
+          emptyMessage="No videos yet. Select 'Add a video' to create your first entry."
         />
       </div>
     </main>

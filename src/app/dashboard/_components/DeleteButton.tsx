@@ -1,27 +1,31 @@
 'use client';
 
-import { Trash2 } from 'lucide-react';
+import { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import styles from '../dashboard.module.css';
 
-export function DeleteButton({
-  id,
-  onDelete,
-}: {
+export function DeleteButton({ id, onDelete }: {
   id: string;
   onDelete: (id: string) => Promise<{ error?: string } | void>;
 }) {
-  const handleClick = async () => {
-    if (!window.confirm('Are you sure you want to delete this entry? This cannot be undone.')) return;
-    await onDelete(id);
-    window.location.reload();
-  };
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState('');
+  const router = useRouter();
 
   return (
-    <button
-      onClick={handleClick}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-600 border border-red-200 hover:bg-red-50 transition-all duration-200"
-    >
-      <Trash2 className="w-3 h-3" />
-      Delete
-    </button>
+    <div>
+      <button type="button" disabled={pending} className={styles.deleteButton} onClick={() => {
+        if (!window.confirm('Delete this entry? This cannot be undone.')) return;
+        setError('');
+        startTransition(async () => {
+          try {
+            const result = await onDelete(id);
+            if (result?.error) setError(result.error);
+            else router.refresh();
+          } catch { setError('Could not delete this entry. Please try again.'); }
+        });
+      }}>{pending ? 'Deleting...' : 'Delete'}</button>
+      {error && <p role="alert" className="mt-2 max-w-48 text-xs text-red-700">{error}</p>}
+    </div>
   );
 }

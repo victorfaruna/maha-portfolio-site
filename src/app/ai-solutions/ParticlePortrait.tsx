@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import ParticleImage from "@/components/ui/ParticleImage";
+import { unoptimizedHomeImage } from "@/lib/home-content";
 import styles from "./ai-solutions.module.css";
 
-// Match the contained static image exactly; only the particles react to input.
-const imageConfig = { image: "/images/aiimage.png", mode: "fit", scale: 10 };
 const hoverConfig = {
   hoverType: "roam",
   transition: { duration: 0.8, ease: "easeInOut" },
@@ -32,7 +31,7 @@ function getServerDesktopPointer() {
   return false;
 }
 
-export function ParticlePortrait({ reduceMotion }: { reduceMotion: boolean }) {
+export function ParticlePortrait({ reduceMotion, src, alt }: { reduceMotion: boolean; src: string; alt: string }) {
   const isDesktopPointer = useSyncExternalStore(subscribeToDesktopPointer, getDesktopPointer, getServerDesktopPointer);
   const containerRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -57,11 +56,12 @@ export function ParticlePortrait({ reduceMotion }: { reduceMotion: boolean }) {
           if (!entry.isIntersecting) setIsHovered(false);
         })
       : null;
-    if (observer) observer.observe(container);
-    else setIsVisible(true);
+    observer?.observe(container);
+    const frame = observer ? undefined : window.requestAnimationFrame(() => setIsVisible(true));
 
     return () => {
       observer?.disconnect();
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", updateDocumentVisibility);
     };
   }, []);
@@ -87,8 +87,9 @@ export function ParticlePortrait({ reduceMotion }: { reduceMotion: boolean }) {
       onTouchCancel={() => setIsHovered(false)}
     >
       <Image
-        src="/images/aiimage.png"
-        alt="A woman's profile illustrated as an interconnected digital network"
+        src={src}
+        alt={alt}
+        unoptimized={unoptimizedHomeImage(src)}
         fill
         sizes="(min-width: 1440px) 560px, (min-width: 1024px) 42vw, 90vw"
         className={`${styles.particleImage} object-contain`}
@@ -99,7 +100,7 @@ export function ParticlePortrait({ reduceMotion }: { reduceMotion: boolean }) {
         <ParticleImage
           className={styles.particleCanvas}
           aria-hidden="true"
-          imageConfig={imageConfig}
+          imageConfig={{ image: src, mode: "fit", scale: 10 }}
           particleCount={100}
           particleSize={8}
           hoverConfig={hoverConfig}

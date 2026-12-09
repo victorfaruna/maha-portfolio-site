@@ -3,33 +3,10 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import { unoptimizedHomeImage, type HomeContent } from "@/lib/home-content";
 
-export function JoinMovement() {
-  const cards = [
-    {
-      title: "Discover CHIFAA",
-      image: "/images/chifaa.jpeg",
-      link: "https://chifaa.org",
-      contain: true,
-    },
-    {
-      title: "Explore HIKMA AI",
-      image: "/images/hikmaa.png",
-      link: "#hikma",
-      contain: true,
-    },
-    {
-      title: "Read My Research",
-      image: "/images/research.jpg",
-      link: "/research",
-    },
-    {
-      title: "Book Me to Speak",
-      image: "/images/event.webp",
-      link: "/speaking",
-    },
-  ];
-
+export function JoinMovement({ content }: { content: HomeContent['movement'] }) {
+  if (!content.cards.length) return null;
   return (
     <section id="join" className="py-24 bg-background">
       <div className="container mx-auto px-6 md:px-12 max-w-8xl">
@@ -44,15 +21,15 @@ export function JoinMovement() {
           >
             <div className="w-16 h-px bg-foreground/20 mb-8"></div>
             <h2 className="text-4xl md:text-5xl lg:text-6xl text-foreground font-sans leading-tight">
-              Join the movement
+              {content.heading}
             </h2>
           </motion.div>
 
           {/* Right Column: Cards Grid */}
           <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
-            {cards.map((card, idx) => (
+            {content.cards.map((card, idx) => (
               <motion.div
-                key={idx}
+                key={card.id}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-100px" }}
@@ -67,8 +44,10 @@ export function JoinMovement() {
                 >
                   <Image
                     src={card.image}
-                    alt={card.title}
+                    alt={card.alt}
                     fill
+                    sizes="(min-width: 768px) 45vw, 100vw"
+                    unoptimized={unoptimizedHomeImage(card.image)}
                     className={`transition-transform duration-700 group-hover:scale-105 ${card.contain ? "object-contain bg-white/5" : "object-cover"}`}
                   />
                   {/* Minimal edge shading keeps the label readable without washing out the artwork. */}
@@ -91,7 +70,7 @@ export function JoinMovement() {
                   rel={card.link.startsWith("http") ? "noopener noreferrer" : undefined}
                   className="bg-brand-navy hover:bg-brand-navy/90 text-white font-semibold uppercase tracking-wider text-sm py-3.5 px-8 w-max transition-colors inline-block"
                 >
-                  Learn more
+                  {content.buttonLabel}
                 </Link>
               </motion.div>
             ))}

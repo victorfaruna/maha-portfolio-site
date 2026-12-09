@@ -1,0 +1,137 @@
+.library, .browser, .messageList {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.controls, .messageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px 20px;
+}
+
+.controls {
+  margin-top: 16px;
+}
+
+.empty, .message, .upload {
+  padding: clamp(16px, 3vw, 26px);
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.messageHeader h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.messageHeader p, .messageHeader time, .imageDetails small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.messageBody {
+  margin-block: 16px;
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+
+.upload {
+  display: grid;
+  gap: 12px;
+}
+
+.upload input {
+  max-width: 100%;
+}
+
+.upload input::file-selector-button {
+  min-height: 44px;
+  margin-right: 10px;
+  padding-inline: 12px;
+  color: var(--navy);
+  background: #fff;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.search {
+  display: grid;
+  gap: 6px;
+  max-width: 360px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.imageGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 172px), 1fr));
+  gap: 12px;
+}
+
+.imageGrid:empty {
+  display: none;
+}
+
+.imageCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.imageCard img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+  background: var(--canvas, #f3f5f8);
+}
+
+.imageDetails {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 12px;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.imageDetails p {
+  overflow-wrap: anywhere;
+}
+
+.imageDetails button, .browser > button {
+  justify-self: start;
+}
+
+.picker {
+  min-width: 0;
+}
+
+.pickerPanel {
+  margin-top: 10px;
+  padding: 12px;
+  max-height: min(52vh, 420px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: #f3f5f8;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

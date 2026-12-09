@@ -2,7 +2,8 @@
 
 import { useActionState, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { DashboardPageHeader } from '../../../_components/DashboardPageHeader';
+
 import { updatePublication, savePublicationDraft } from '@/app/actions/publications';
 import { FormField, inputClass, textareaClass } from '../../../_components/FormField';
 import { RichTextEditor } from '../../../_components/RichTextEditor';
@@ -42,12 +43,11 @@ export default function EditPublicationForm({ publication }: { publication: Publ
         href="/dashboard/publications"
         className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-800 mb-6 transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" />
+
         Back to Publications
       </Link>
 
-      <h1 className="text-2xl font-semibold text-gray-900 mb-1">Edit Publication Article</h1>
-      <p className="text-sm text-gray-500 mb-8 line-clamp-1 max-w-lg">{publication.title}</p>
+      <DashboardPageHeader title="Edit publication" description={publication.title} />
 
       <form action={action} className="space-y-6 bg-white border border-gray-100 shadow-sm p-8">
         {/* Hidden Content Field */}
@@ -165,7 +165,7 @@ export default function EditPublicationForm({ publication }: { publication: Publ
             disabled={isPending}
             className="px-6 py-2.5 bg-[#0B1F4D] text-white text-sm font-semibold uppercase tracking-wider hover:bg-[#0B1F4D]/90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
           >
-            {isPending ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving…</> : 'Save Changes'}
+            {isPending ? <> Saving…</> : 'Save Changes'}
           </button>
           <Link href="/dashboard/publications" className="text-sm text-gray-500 hover:text-gray-800 transition-colors">
             Cancel

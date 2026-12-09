@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Quote, Upload } from 'lucide-react';
+import { DashboardPageHeader } from '../../../_components/DashboardPageHeader';
+
 import { saveTestimonial } from '@/app/actions/testimonials';
 import { MAX_TESTIMONIAL_PHOTO_BYTES, TESTIMONIAL_PHOTO_TYPES } from '@/lib/testimonials';
 import type { TestimonialRecord } from '@/lib/supabase/types';
@@ -30,10 +31,9 @@ export function TestimonialForm({ item, storageError, setupRequired }: {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
       <Link href="/dashboard/speaking/testimonials" className="mb-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gray-500 hover:text-brand-navy">
-        <ArrowLeft className="size-4" strokeWidth={1.75} /> Back to testimonials
+         Back to testimonials
       </Link>
-      <h1 className="mb-2 text-2xl font-semibold text-brand-navy">{item ? 'Edit testimonial' : 'Add testimonial'}</h1>
-      <p className="mb-6 text-sm text-gray-500">Save as a draft, or publish an approved testimonial to the Speaking &amp; Media page.</p>
+      <DashboardPageHeader eyebrow="Speaking & media" title={item ? 'Edit testimonial' : 'Add a testimonial'} description="Save feedback as a draft, or publish an approved testimonial to your Speaking & Media page." />
       {storageError && <StorageNotice message={storageError} setupRequired={setupRequired} />}
       {state?.error && <p role="alert" className="mb-6 border border-red-200 bg-red-50 p-4 text-sm text-red-700">{state.error}</p>}
 
@@ -68,7 +68,7 @@ export function TestimonialForm({ item, storageError, setupRequired }: {
             <div>
               <label htmlFor="testimonial-photo" className={labelClass}>Portrait photo (optional)</label>
               <div className="flex items-center gap-3 border border-dashed border-gray-300 p-4">
-                <Upload className="size-5 shrink-0 text-brand-pink" strokeWidth={1.75} aria-hidden="true" />
+
                 <input id="testimonial-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"
                   aria-describedby="photo-help" className="min-w-0 w-full text-xs text-gray-600"
                   onChange={event => {
@@ -113,8 +113,8 @@ export function TestimonialForm({ item, storageError, setupRequired }: {
         <aside className="min-w-0 lg:sticky lg:top-8">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Live preview — not saved yet</p>
           <figure className="rounded-3xl border border-border bg-white p-7 text-center shadow-sm">
-            <Quote className="mx-auto mb-6 size-10 text-brand-pink/25" strokeWidth={1.75} aria-hidden="true" />
-            <blockquote className="mb-7 break-words font-serif text-xl italic leading-relaxed text-brand-navy">
+
+            <blockquote className="mb-7 break-words font-sans text-xl italic leading-relaxed text-brand-navy">
               &ldquo;{quote || 'Your testimonial quote will appear here.'}&rdquo;
             </blockquote>
             <figcaption>

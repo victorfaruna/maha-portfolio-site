@@ -111,32 +111,7 @@ Publications are the research papers, policy briefs, and articles shown on the `
 
 ---
 
-## 4 — Managing Books
-
-Books are shown in the "Published Books" section of the `/research` page.
-
-### Add a New Book
-1. In the sidebar, click **Books** → **Add New**.
-2. Fill in:
-   - **Arabic Title** — entered in the RTL input field (renders right-to-left)
-   - **English Title** — transliterated/translated title
-   - **Published Year** — 4-digit year
-   - **Description** — shown below the book cover on the research page
-   - **Cover Image** — upload a JPG/PNG/WebP (recommended: 400×560px)
-   - **External Link** — URL to purchase or read the book (optional)
-3. Click **Save Book**.
-
-### Edit a Book
-1. Click **Edit** next to any book in the Books table.
-2. To replace the cover image, upload a new file (leave the upload field blank to keep the existing one).
-3. Click **Save Changes**.
-
-### Delete a Book
-1. Click **Delete** next to any book and confirm.
-
----
-
-## 5 — Managing Media Gallery
+## 4 — Managing Media Gallery
 
 The Media Gallery is the photo carousel at the bottom of the `/research` page.
 
@@ -161,7 +136,7 @@ The Media Gallery is the photo carousel at the bottom of the `/research` page.
 
 ---
 
-## 6 — Where Settings Live
+## 5 — Where Settings Live
 
 | Setting | Location |
 |---|---|
@@ -173,7 +148,7 @@ The Media Gallery is the photo carousel at the bottom of the `/research` page.
 
 ---
 
-## 7 — Extending the Dashboard
+## 6 — Extending the Dashboard
 
 The dashboard is structured to make adding new sections easy. Each section follows the same pattern:
 
