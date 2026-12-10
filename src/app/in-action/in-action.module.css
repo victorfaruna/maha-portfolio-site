@@ -1,0 +1,64 @@
+.hero {
+  --grid-line: color-mix(in srgb, var(--color-brand-navy) 7%, transparent);
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(112deg, white 10%, var(--color-brand-soft-blue) 100%);
+}
+
+.hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(110deg, transparent 10%, black 90%);
+}
+
+.titleRule {
+  width: 48px;
+  height: 3px;
+  margin-bottom: 24px;
+  background: var(--color-brand-pink);
+}
+
+.photoFrame {
+  position: relative;
+  min-width: 0;
+  padding: clamp(8px, 1vw, 14px);
+  border: 1px solid color-mix(in srgb, var(--color-brand-navy) 18%, transparent);
+  background: white;
+}
+
+.photoFrame::before,
+.photoFrame::after {
+  position: absolute;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  content: "";
+}
+
+.photoFrame::before {
+  top: 0;
+  left: 0;
+  border-top: 2px solid var(--color-brand-navy);
+  border-left: 2px solid var(--color-brand-navy);
+}
+
+.photoFrame::after {
+  right: 0;
+  bottom: 0;
+  border-right: 2px solid var(--color-brand-cyan);
+  border-bottom: 2px solid var(--color-brand-cyan);
+}
+
+@media (max-width: 767px) {
+  .hero::before {
+    mask-image: linear-gradient(to bottom, transparent 25%, black 100%);
+  }
+}

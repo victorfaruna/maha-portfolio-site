@@ -1,9 +1,12 @@
 import Image from 'next/image';
+import { ArrowDown } from 'lucide-react';
 import { Footer } from '@/components/sections/Footer';
 import { Navbar } from '@/components/sections/Navbar';
 import { unoptimizedHomeImage } from '@/lib/home-content';
 import { getPublishedInAction } from '@/lib/in-action-storage';
 import { getPageMetadata } from '@/lib/site-metadata';
+import motionStyles from '../ai-solutions/ai-solutions.module.css';
+import styles from './in-action.module.css';
 
 export const metadata = getPageMetadata("/in-action");
 
@@ -28,36 +31,44 @@ export default async function InActionPage() {
   return (
     <>
       <Navbar solid noBorder />
-      <main className="pt-24 sm:pt-[120px] md:pt-36 lg:pt-44">
-        <section aria-labelledby="in-action-title" className="bg-brand-navy text-white">
-          <div className="mx-auto grid max-w-[1440px] items-center gap-9 px-6 py-12 sm:px-10 md:grid-cols-2 md:gap-10 md:px-12 md:py-16 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16 lg:px-16">
-            <div className="min-w-0 break-words">
-              <h1 id="in-action-title" className="text-6xl font-medium leading-[0.95] tracking-tight text-white md:text-7xl xl:text-8xl">{title}</h1>
+      <main className="bg-white pt-24 font-sans text-brand-navy sm:pt-[120px] md:pt-36 lg:pt-44">
+        <section aria-labelledby="in-action-title" className={styles.hero + ' border-b border-brand-navy/10'}>
+          <div className="relative mx-auto grid max-w-[1440px] items-center gap-10 px-6 py-12 sm:px-10 md:grid-cols-[0.85fr_1.15fr] md:gap-10 md:px-12 md:py-16 lg:gap-16 lg:px-16 lg:py-20">
+            <div className={motionStyles.heroCopy + ' min-w-0 break-words'}>
+              <div aria-hidden="true" className={styles.titleRule} />
+              <h1 id="in-action-title" className="font-sans text-[clamp(3rem,6vw,5.5rem)] font-medium leading-[1.04] tracking-[-0.045em] text-brand-navy">{title}</h1>
               {lead.length > 0 && (
-                <div className="mt-6 border-l-2 border-brand-pink pl-4 text-lg leading-snug text-white/90 sm:text-xl lg:text-2xl">
+                <div className="mt-6 max-w-md text-xl leading-snug text-brand-navy/85 lg:text-2xl">
                   {lead.map((line, index) => <p key={index}>{line}</p>)}
                 </div>
               )}
+              {photos.length > 0 && (
+                <a href="#in-action-gallery" className="mt-8 inline-flex min-h-12 items-center gap-3 border border-brand-navy/20 bg-white px-4 py-3 text-sm font-semibold text-brand-navy transition-colors hover:border-brand-navy hover:bg-brand-navy hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-navy">
+                  View the gallery <ArrowDown aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                </a>
+              )}
             </div>
-            <div className="relative aspect-[3/2] min-w-0 overflow-hidden bg-white/10">
-              <Image src={hero.src} alt={hero.alt} fill preload unoptimized={unoptimizedHomeImage(hero.src)}
-                sizes="(min-width: 1440px) 780px, (min-width: 1024px) 58vw, (min-width: 768px) 45vw, calc(100vw - 48px)"
-                className="object-cover object-[center_10%]" />
-            </div>
+            <figure className={motionStyles.heroVisual + ' ' + styles.photoFrame}>
+              <div className="relative aspect-[3/2] overflow-hidden bg-brand-soft-blue">
+                <Image src={hero.src} alt={hero.alt} fill preload unoptimized={unoptimizedHomeImage(hero.src)}
+                  sizes="(min-width: 1440px) 690px, (min-width: 768px) 52vw, calc(100vw - 68px)"
+                  className="object-cover object-[center_10%]" />
+              </div>
+            </figure>
           </div>
         </section>
 
         <div className="mx-auto max-w-6xl px-6 py-14 sm:px-10 md:py-20">
-          <div className="mx-auto max-w-3xl space-y-5 break-words text-base leading-relaxed text-foreground/80 sm:text-lg">
+          <div className="mx-auto max-w-3xl space-y-5 break-words border-l border-brand-navy/20 pl-5 text-base leading-relaxed text-foreground/80 sm:pl-8 sm:text-lg">
             {paragraphs.map((paragraph, index) => (
               <p key={index} className={index === 0 ? 'text-xl leading-snug text-brand-navy sm:text-2xl' : undefined}>{paragraph}</p>
             ))}
           </div>
 
           {photos.length > 0 && (
-            <ul aria-label="In Action photo gallery" className="mt-12 grid grid-cols-2 items-start gap-3 sm:gap-5 md:mt-16">
+            <ul id="in-action-gallery" tabIndex={-1} aria-label="In Action photo gallery" className="mt-12 grid scroll-mt-28 grid-cols-2 items-start gap-3 border-t border-brand-navy/15 pt-6 outline-none sm:scroll-mt-36 sm:gap-5 md:mt-16 md:scroll-mt-40 lg:scroll-mt-48">
               {photos.map(photo => (
-                <li key={photo.id} className={'relative min-w-0 overflow-hidden bg-brand-soft-blue ' + galleryLayout[photo.layout].frame}>
+                <li key={photo.id} className={'relative min-w-0 overflow-hidden border border-brand-navy/15 bg-brand-soft-blue ' + galleryLayout[photo.layout].frame}>
                   <Image src={photo.src} alt={photo.alt} fill unoptimized={unoptimizedHomeImage(photo.src)}
                     sizes={galleryLayout[photo.layout].sizes} className="object-cover" />
                 </li>

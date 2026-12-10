@@ -97,11 +97,12 @@ test('uses the supplied local tech-face image and three uncropped real logos', (
 
 test('the standalone In Action page uses the first supplied photo as its hero and displays the other four in its gallery', () => {
   assert.doesNotMatch(html, /id="in-action"/);
-  assert.match(inActionHtml, /<h1 id="in-action-title"[^>]*class="[^"]*\btext-white\b[^"]*"[^>]*>In Action<\/h1>/);
+  assert.match(inActionHtml, /<h1 id="in-action-title"[^>]*class="[^"]*\bfont-sans\b[^"]*\btext-brand-navy\b[^"]*"[^>]*>In Action<\/h1>/);
   for (const copy of [...inAction.lead, ...inAction.paragraphs]) assert.ok(inActionHtml.includes(copy));
   const hero = inActionHtml.match(/<section aria-labelledby="in-action-title"[\s\S]*?<\/section>/)?.[0];
-  const gallery = inActionHtml.match(/<ul aria-label="In Action photo gallery"[\s\S]*?<\/ul>/)?.[0];
+  const gallery = inActionHtml.match(/<ul id="in-action-gallery"[^>]*aria-label="In Action photo gallery"[\s\S]*?<\/ul>/)?.[0];
   assert.ok(hero?.includes(encodeURIComponent(inAction.photos[0].src)));
+  assert.ok(hero?.includes('href="#in-action-gallery"'));
   assert.equal([...gallery.matchAll(/<img\b[^>]+>/g)].length, 4);
 
   const images = [...inActionHtml.matchAll(/<img\b[^>]+>/g)].map(match => match[0]);
