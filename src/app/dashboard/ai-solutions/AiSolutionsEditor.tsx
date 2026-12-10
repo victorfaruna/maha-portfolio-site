@@ -5,6 +5,7 @@ import type { AiGalleryPhoto, AiInitiative, AiSolutionsContent } from '@/app/ai-
 import { AI_INITIATIVE_LIMIT, AI_PHOTO_LIMIT, AI_SERVICE_LIMIT, aiFields, type AiContentField } from '@/lib/ai-solutions-content';
 import { inputClass } from '../_components/FormField';
 import { EditorSection, ImageField, ListControls, TextField, replaceItem, type Upload } from '../_components/PageEditorFields';
+import { aiSolutionsInActionAnchor } from '../navigation';
 import { PageEditorForm, usePageEditor } from '../_components/PageEditorForm';
 import styles from '../dashboard.module.css';
 
@@ -82,7 +83,7 @@ export function AiSolutionsEditor({ initial }: { initial: AiSolutionsContent }) 
         ))}
         <button type="button" className={styles.secondaryButton} disabled={initiatives.length >= AI_INITIATIVE_LIMIT} onClick={() => update('initiatives', current => [...current, newInitiative()])}>Add initiative</button>
       </EditorSection>
-      <EditorSection title="In Action">
+      <EditorSection title="In Action" anchor={aiSolutionsInActionAnchor}>
         <TextField label="In Action heading" value={inAction.title} onChange={title => update('inAction', current => ({ ...current, title }))} />
         <LineList label="In Action opening lines" items={inAction.lead} optional change={lead => update('inAction', current => ({ ...current, lead }))} />
         <LineList label="In Action paragraphs" items={inAction.paragraphs} paragraphs change={paragraphs => update('inAction', current => ({ ...current, paragraphs }))} />

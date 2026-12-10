@@ -12,11 +12,21 @@ export type DashboardItem = DashboardLink & {
 };
 
 export const dashboardOverview: DashboardLink = { href: '/dashboard', label: 'Overview' };
+export const aiSolutionsOverviewAnchor = 'ai-solutions-overview';
+export const aiSolutionsInActionAnchor = 'in-action-editor';
 
 export const dashboardPages: readonly DashboardItem[] = [
   { href: '/dashboard/home', label: 'Home', status: 'editable' },
   { href: '/dashboard/about', label: 'About', status: 'editable' },
-  { href: '/dashboard/ai-solutions', label: 'AI Solutions', status: 'editable' },
+  {
+    href: '/dashboard/ai-solutions',
+    label: 'AI Solutions',
+    status: 'editable',
+    children: [
+      { href: '/dashboard/ai-solutions#' + aiSolutionsOverviewAnchor, label: 'Overview' },
+      { href: '/dashboard/ai-solutions#' + aiSolutionsInActionAnchor, label: 'In Action' },
+    ],
+  },
   { href: '/dashboard/publications', label: 'Research & Publications', breadcrumb: 'Research & publications', status: 'editable' },
   {
     href: '/dashboard/speaking',

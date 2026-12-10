@@ -41,7 +41,7 @@ function tree(props) {
 
 test('mobile menu defaults to the site’s Arial font on pages without a font override', () => {
   const elements = tree();
-  const links = elements.filter(element => element.props.href && element.props.className?.includes('text-2xl'));
+  const links = elements.filter(element => (element.props.href || element.props.name === 'AI Solutions') && element.props.className?.includes('text-2xl'));
   assert.equal(links.length, 7);
   assert.ok(links.every(element => element.props.className.includes('font-sans') && !element.props.className.includes('font-serif')));
   const css = fs.readFileSync(path.resolve(__dirname, '../src/app/globals.css'), 'utf8');
@@ -50,8 +50,8 @@ test('mobile menu defaults to the site’s Arial font on pages without a font ov
 
 test('existing explicit Arial overrides still work and menu links retain their close handlers', () => {
   const elements = tree({solid: true, mobileMenuFont: 'sans'});
-  const links = elements.filter(element => element.props.href && element.props.className?.includes('text-2xl'));
-  assert.ok(links.every(element => element.props.className.includes('font-sans') && typeof element.props.onClick === 'function'));
+  const links = elements.filter(element => (element.props.href || element.props.name === 'AI Solutions') && element.props.className?.includes('text-2xl'));
+  assert.ok(links.every(element => element.props.className.includes('font-sans') && typeof (element.props.onClick ?? element.props.onChoose) === 'function'));
   assert.ok(elements.some(element => element.props['aria-label'] === 'Open menu'));
   assert.ok(elements.some(element => element.props['aria-label'] === 'Close menu'));
 });
@@ -75,10 +75,21 @@ test('desktop navigation styling and the logo’s layout box remain unchanged', 
   const desktopLinks = [];
   function visit(element) {
     if (!React.isValidElement(element)) return;
-    if (element.props.href) desktopLinks.push(element);
+    if (element.props.href || element.props.name === 'AI Solutions') desktopLinks.push(element);
     React.Children.forEach(element.props.children, visit);
   }
   visit(desktopNav);
   assert.equal(desktopLinks.length, 7);
   assert.ok(desktopLinks.every(link => link.props.className === 'text-sm font-semibold tracking-wide transition-colors flex items-center gap-1 text-white hover:text-white/80'));
+});
+
+test('AI Solutions offers Overview and In Action in both menus', () => {
+  const menus = tree().filter(element => element.props.name === 'AI Solutions');
+  assert.equal(menus.length, 2);
+  for (const menu of menus) {
+    assert.deepEqual(menu.props.links, [
+      { name: 'Overview', href: '/ai-solutions' },
+      { name: 'In Action', href: '/ai-solutions#in-action' },
+    ]);
+  }
 });

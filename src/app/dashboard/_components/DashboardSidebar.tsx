@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronDown } from 'lucide-react';
@@ -18,22 +18,34 @@ type SidebarNavigationProps = {
   closeMenu: () => void;
 };
 
-function SidebarLink({ item, pathname, closeMenu }: SidebarNavigationProps & {
+function subscribeToFragment(callback: () => void) {
+  window.addEventListener('hashchange', callback);
+  return () => window.removeEventListener('hashchange', callback);
+}
+
+function SidebarLink({ item, pathname, closeMenu, active = isDashboardPath(pathname, item.href) }: SidebarNavigationProps & {
   item: DashboardLink & { status?: DashboardItem['status'] };
+  active?: boolean;
 }) {
-  const active = isDashboardPath(pathname, item.href);
+  const className = styles.navLink + (active ? ' ' + styles.navActive : '');
+  if (item.href.includes('#')) {
+    return <a href={item.href} onClick={closeMenu} aria-current={active ? 'location' : undefined} className={className}>{item.label}</a>;
+  }
 
   return (
-    <Link href={item.href} onClick={closeMenu} aria-current={active ? 'page' : undefined} className={`${styles.navLink} ${active ? styles.navActive : ''}`}>
+    <Link href={item.href} onClick={closeMenu} aria-current={active ? 'page' : undefined} className={className}>
       <span>{item.label}</span>
       {item.status === 'coming-soon' && <span className={styles.navBadge}>Soon</span>}
     </Link>
   );
 }
 
-function SpeakingNavigation({ item, pathname, closeMenu }: SidebarNavigationProps & { item: DashboardItem }) {
+function SectionNavigation({ item, pathname, closeMenu, fragment }: SidebarNavigationProps & { item: DashboardItem; fragment: string }) {
   const active = isDashboardPath(pathname, item.href);
   const [expanded, setExpanded] = useState(active);
+  const controlsId = 'dashboard-' + item.href.split('/').at(-1) + '-navigation';
+  const currentChild = item.children?.find(child => child.href === pathname + fragment)
+    ?? item.children?.find(child => isDashboardPath(pathname, child.href.split('#')[0]));
 
   return (
     <div>
@@ -41,14 +53,14 @@ function SpeakingNavigation({ item, pathname, closeMenu }: SidebarNavigationProp
         type="button"
         className={`${styles.navLink} ${styles.navToggle} ${active ? styles.navActive : ''}`}
         aria-expanded={expanded}
-        aria-controls="dashboard-speaking-navigation"
+        aria-controls={controlsId}
         onClick={() => setExpanded(open => !open)}
       >
         <span>{item.label}</span>
         <ChevronDown size={14} aria-hidden="true" className={styles.navChevron} />
       </button>
-      <div id="dashboard-speaking-navigation" className={styles.navChildren} hidden={!expanded}>
-        {item.children?.map(child => <SidebarLink key={child.href} item={child} pathname={pathname} closeMenu={closeMenu} />)}
+      <div id={controlsId} className={styles.navChildren} hidden={!expanded}>
+        {item.children?.map(child => <SidebarLink key={child.href} item={child} pathname={pathname} closeMenu={closeMenu} active={child === currentChild} />)}
       </div>
     </div>
   );
@@ -56,6 +68,7 @@ function SpeakingNavigation({ item, pathname, closeMenu }: SidebarNavigationProp
 
 export function DashboardSidebar() {
   const pathname = usePathname();
+  const fragment = useSyncExternalStore(subscribeToFragment, () => window.location.hash, () => '');
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeMenu = () => setMobileOpen(false);
@@ -77,7 +90,7 @@ export function DashboardSidebar() {
             <div key={group.label} className={styles.navGroup}>
               <p className={styles.navLabel}>{group.label}</p>
               {group.items.map(item => item.children ? (
-                <SpeakingNavigation key={`${item.href}:${pathname}`} item={item} pathname={pathname} closeMenu={closeMenu} />
+                <SectionNavigation key={`${item.href}:${pathname}`} item={item} pathname={pathname} closeMenu={closeMenu} fragment={fragment} />
               ) : (
                 <SidebarLink key={item.href} item={item} pathname={pathname} closeMenu={closeMenu} />
               ))}

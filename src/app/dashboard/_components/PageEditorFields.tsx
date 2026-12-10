@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import { HOME_IMAGE_TYPES, isHomeUrl } from '@/lib/home-content';
 import type { PageContentField } from '@/lib/page-editor-state';
@@ -83,12 +83,35 @@ export function PageFields<S extends Record<string, PageContentField>>({ fields,
   });
 }
 
-export function EditorSection({ title, children, initiallyOpen = false }: { title: string; children: ReactNode; initiallyOpen?: boolean }) {
+export function EditorSection({ title, children, initiallyOpen = false, anchor }: {
+  title: string;
+  children: ReactNode;
+  initiallyOpen?: boolean;
+  anchor?: string;
+}) {
   const [defaultOpen] = useState(initiallyOpen);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    if (!anchor) return;
+
+    function openLinkedSection() {
+      const details = detailsRef.current;
+      if (details && window.location.hash === '#' + anchor) {
+        details.open = true;
+        details.scrollIntoView({ block: 'start' });
+      }
+    }
+
+    openLinkedSection();
+    window.addEventListener('hashchange', openLinkedSection);
+    return () => window.removeEventListener('hashchange', openLinkedSection);
+  }, [anchor]);
+
   return (
-    <details className={editorStyles.section} open={defaultOpen || undefined}>
+    <details ref={detailsRef} className={editorStyles.section} open={defaultOpen || undefined}>
       <summary>{title}</summary>
-      <div className={editorStyles.fields}>{children}</div>
+      <div id={anchor} className={editorStyles.fields}>{children}</div>
     </details>
   );
 }
