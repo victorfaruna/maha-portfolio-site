@@ -4,8 +4,9 @@ import { AI_SOLUTIONS_LIMIT, parseAiSolutionsContent } from './ai-solutions-cont
 import { createPageStore } from './page-storage';
 
 export const AI_SOLUTIONS_CONTENT_TAG = 'published-ai-solutions-page';
+export const AI_SOLUTIONS_CONTENT_BUCKET = 'ai-solutions-content';
 
 export const { read: readAiSolutionsContent, readPublished: getPublishedAiSolutions, write: writeAiSolutionsContent } = createPageStore({
-  bucket: 'ai-solutions-content', path: 'ai-solutions-v1.json', tag: AI_SOLUTIONS_CONTENT_TAG, limit: AI_SOLUTIONS_LIMIT,
+  bucket: AI_SOLUTIONS_CONTENT_BUCKET, path: 'ai-solutions-v1.json', tag: AI_SOLUTIONS_CONTENT_TAG, limit: AI_SOLUTIONS_LIMIT,
   defaults: defaultAiSolutionsContent, parse: parseAiSolutionsContent,
 });

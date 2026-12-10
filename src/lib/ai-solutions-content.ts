@@ -7,6 +7,7 @@ export const AI_INITIATIVE_LIMIT = 8;
 export const AI_PHOTO_LIMIT = 16;
 
 export type AiContentField = { label: string; kind?: 'area' | 'image' | 'link'; optional?: boolean };
+export type InActionContent = AiSolutionsContent['inAction'] & { hero: Pick<AiGalleryPhoto, 'src' | 'alt'> };
 
 export const aiFields = {
   hero: {
@@ -83,9 +84,39 @@ function itemId(value: unknown) {
   return id;
 }
 
+function galleryPhotoUrl(src: string) {
+  return src.replace(
+    /^(\/images\/images(?: |%20)for(?: |%20)in(?: |%20)focus\/[a-f0-9-]{36})\.jfif$/i,
+    '$1.jpeg',
+  );
+}
+
+function parseInActionSection(value: unknown): AiSolutionsContent['inAction'] {
+  const section = record(value);
+  return {
+    title: text(section.title, 'In Action heading'),
+    lead: lines(section.lead, 'In Action opening', 0, 6),
+    paragraphs: lines(section.paragraphs, 'In Action paragraphs', 1, 16),
+    photos: items(section.photos, 'gallery photos', 0, AI_PHOTO_LIMIT, (item): AiGalleryPhoto => {
+      const layout = item.layout;
+      if (layout !== 'lead' && layout !== 'portrait' && layout !== 'landscape') throw new Error('Choose a valid gallery photo layout.');
+      const { src, alt } = fields(item, aiFields.galleryPhoto);
+      return { id: itemId(item.id), src: galleryPhotoUrl(src), alt, layout };
+    }),
+  };
+}
+
+export function parseInActionContent(value: unknown): InActionContent {
+  const data = record(value);
+  const hero = fields(data.hero, {
+    src: { label: 'Hero photo', kind: 'image' },
+    alt: { label: 'Hero photo description' },
+  });
+  return { ...parseInActionSection(data), hero: { ...hero, src: galleryPhotoUrl(hero.src) } };
+}
+
 export function parseAiSolutionsContent(value: unknown): AiSolutionsContent {
   const data = record(value);
-  const inAction = record(data.inAction);
   return {
     hero: fields(data.hero, aiFields.hero), principles: lines(data.principles, 'principles', 1, 12),
     expertise: fields(data.expertise, aiFields.expertise),
@@ -102,21 +133,7 @@ export function parseAiSolutionsContent(value: unknown): AiSolutionsContent {
       if (Boolean(copy.href) !== Boolean(copy.cta)) throw new Error(`Complete both button fields for ${copy.name}, or clear both.`);
       return { id, ...copy, items: lines(item.items, 'initiative points', 0) };
     }),
-    inAction: {
-      title: text(inAction.title, 'In Action heading'), lead: lines(inAction.lead, 'In Action opening', 0, 6),
-      paragraphs: lines(inAction.paragraphs, 'In Action paragraphs', 1, 16),
-      photos: items(inAction.photos, 'gallery photos', 0, AI_PHOTO_LIMIT, (item): AiGalleryPhoto => {
-        const layout = item.layout;
-        if (layout !== 'lead' && layout !== 'portrait' && layout !== 'landscape') throw new Error('Choose a valid gallery photo layout.');
-        const { src, alt } = fields(item, aiFields.galleryPhoto);
-        // Use the JPEG paths for gallery photos saved before the files were renamed.
-        const photoSrc = src.replace(
-          /^(\/images\/images(?: |%20)for(?: |%20)in(?: |%20)focus\/[a-f0-9-]{36})\.jfif$/i,
-          '$1.jpeg',
-        );
-        return { id: itemId(item.id), src: photoSrc, alt, layout };
-      }),
-    },
+    inAction: parseInActionSection(data.inAction),
     closing: fields(data.closing, aiFields.closing),
   };
 }

@@ -82,7 +82,24 @@ test('unauthenticated requests cannot publish AI Solutions', async () => {
   assert.deepEqual(context.activity, []);
 });
 
-test('AI Solutions is Editable', () => {
+test('AI Solutions and In Action have separate dashboard editors', () => {
   const { dashboardPages } = load('src/app/dashboard/navigation.ts');
-  assert.equal(dashboardPages.find(page => page.href === '/dashboard/ai-solutions').status, 'editable');
+  const aiSolutions = dashboardPages.find(page => page.href === '/dashboard/ai-solutions');
+  const inAction = dashboardPages.find(page => page.href === '/dashboard/in-action');
+  assert.equal(aiSolutions.status, 'editable');
+  assert.equal(aiSolutions.children, undefined);
+  assert.equal(inAction.label, 'In Action');
+  assert.equal(inAction.status, 'editable');
+});
+
+test('the standalone In Action page keeps the saved introductory copy and promotes the first photo to the hero', () => {
+  const { migrateInActionSection } = load('src/app/in-action/content.ts', { '@/app/ai-solutions/content': { defaultAiSolutionsContent } });
+  const section = structuredClone(defaultAiSolutionsContent.inAction);
+  section.paragraphs[0] = 'Maha’s saved introduction';
+  const page = migrateInActionSection(section);
+  assert.equal(page.paragraphs[0], section.paragraphs[0]);
+  assert.deepEqual(page.hero, { src: section.photos[0].src, alt: section.photos[0].alt });
+  assert.deepEqual(page.photos, section.photos.slice(1));
+  assert.deepEqual(schema.parseInActionContent(page), page);
+  assert.equal(migrateInActionSection({ ...section, photos: [] }).hero.src, page.hero.src);
 });

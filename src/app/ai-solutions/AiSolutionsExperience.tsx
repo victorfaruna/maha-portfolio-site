@@ -12,21 +12,6 @@ import styles from "./ai-solutions.module.css";
 
 const focusStyles = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-navy";
 
-const inActionPhotoLayout = {
-  lead: {
-    frame: "col-span-2 aspect-[3/2]",
-    sizes: "(min-width: 1440px) 646px, (min-width: 768px) 50vw, 100vw",
-  },
-  portrait: {
-    frame: "aspect-[4/5] md:aspect-auto md:min-h-48",
-    sizes: "(min-width: 1440px) 313px, (min-width: 768px) 25vw, 50vw",
-  },
-  landscape: {
-    frame: "col-span-2 aspect-[3/2] sm:col-span-1 md:col-span-2",
-    sizes: "(min-width: 1440px) 646px, (min-width: 640px) 50vw, 100vw",
-  },
-};
-
 const motionPreference = "(prefers-reduced-motion: reduce)";
 function subscribeToMotionPreference(onChange: () => void) {
   const query = window.matchMedia(motionPreference);
@@ -140,7 +125,7 @@ function ServiceAccordion({ services }: { services: AiSolutionsContent['services
 }
 
 export function AiSolutionsExperience({ content }: { content: AiSolutionsContent }) {
-  const { hero, principles, expertise, services, initiativesIntro, initiatives, inAction, closing } = content;
+  const { hero, principles, expertise, services, initiativesIntro, initiatives, closing } = content;
   const pageRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const [activeInitiative, setActiveInitiative] = useState<string>(initiatives[0].id);
@@ -326,37 +311,6 @@ export function AiSolutionsExperience({ content }: { content: AiSolutionsContent
               </div>
             </article>
           ))}
-        </div>
-      </section>
-
-      <section id="in-action" tabIndex={-1} aria-labelledby="in-action-heading" className={`${styles.sectionTarget} border-y border-brand-navy/10 bg-brand-soft-blue`}>
-        <div className="mx-auto max-w-[1440px] px-6 py-16 sm:px-10 md:px-12 md:py-20 lg:px-16 lg:py-24">
-          <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20" data-ai-reveal>
-            <div>
-              <h2 id="in-action-heading" className="font-sans text-4xl font-medium leading-tight tracking-tight sm:text-5xl lg:text-6xl">{inAction.title}</h2>
-              {inAction.lead.length > 0 && (
-                <p className="mt-4 max-w-xs text-xl leading-snug sm:text-2xl">
-                  {inAction.lead.map((line, index) => <span key={index} className="block">{line}</span>)}
-                </p>
-              )}
-            </div>
-            <div className="max-w-2xl space-y-4 text-base leading-relaxed text-foreground/80">
-              {inAction.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-            </div>
-          </div>
-
-          {inAction.photos.length > 0 && (
-            <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 lg:mt-14 lg:gap-5" data-ai-reveal>
-              {inAction.photos.map(photo => {
-                const layout = inActionPhotoLayout[photo.layout];
-                return (
-                  <li key={photo.id} className={`relative min-w-0 overflow-hidden bg-white ${layout.frame}`}>
-                    <Image src={photo.src} alt={photo.alt} unoptimized={unoptimizedHomeImage(photo.src)} fill sizes={layout.sizes} className="object-cover" />
-                  </li>
-                );
-              })}
-            </ul>
-          )}
         </div>
       </section>
 

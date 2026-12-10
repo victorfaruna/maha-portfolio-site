@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronDown } from 'lucide-react';
@@ -18,19 +18,11 @@ type SidebarNavigationProps = {
   closeMenu: () => void;
 };
 
-function subscribeToFragment(callback: () => void) {
-  window.addEventListener('hashchange', callback);
-  return () => window.removeEventListener('hashchange', callback);
-}
-
-function SidebarLink({ item, pathname, closeMenu, active = isDashboardPath(pathname, item.href) }: SidebarNavigationProps & {
+function SidebarLink({ item, pathname, closeMenu }: SidebarNavigationProps & {
   item: DashboardLink & { status?: DashboardItem['status'] };
-  active?: boolean;
 }) {
+  const active = isDashboardPath(pathname, item.href);
   const className = styles.navLink + (active ? ' ' + styles.navActive : '');
-  if (item.href.includes('#')) {
-    return <a href={item.href} onClick={closeMenu} aria-current={active ? 'location' : undefined} className={className}>{item.label}</a>;
-  }
 
   return (
     <Link href={item.href} onClick={closeMenu} aria-current={active ? 'page' : undefined} className={className}>
@@ -40,12 +32,10 @@ function SidebarLink({ item, pathname, closeMenu, active = isDashboardPath(pathn
   );
 }
 
-function SectionNavigation({ item, pathname, closeMenu, fragment }: SidebarNavigationProps & { item: DashboardItem; fragment: string }) {
+function SectionNavigation({ item, pathname, closeMenu }: SidebarNavigationProps & { item: DashboardItem }) {
   const active = isDashboardPath(pathname, item.href);
   const [expanded, setExpanded] = useState(active);
   const controlsId = 'dashboard-' + item.href.split('/').at(-1) + '-navigation';
-  const currentChild = item.children?.find(child => child.href === pathname + fragment)
-    ?? item.children?.find(child => isDashboardPath(pathname, child.href.split('#')[0]));
 
   return (
     <div>
@@ -60,7 +50,7 @@ function SectionNavigation({ item, pathname, closeMenu, fragment }: SidebarNavig
         <ChevronDown size={14} aria-hidden="true" className={styles.navChevron} />
       </button>
       <div id={controlsId} className={styles.navChildren} hidden={!expanded}>
-        {item.children?.map(child => <SidebarLink key={child.href} item={child} pathname={pathname} closeMenu={closeMenu} active={child === currentChild} />)}
+        {item.children?.map(child => <SidebarLink key={child.href} item={child} pathname={pathname} closeMenu={closeMenu} />)}
       </div>
     </div>
   );
@@ -68,7 +58,6 @@ function SectionNavigation({ item, pathname, closeMenu, fragment }: SidebarNavig
 
 export function DashboardSidebar() {
   const pathname = usePathname();
-  const fragment = useSyncExternalStore(subscribeToFragment, () => window.location.hash, () => '');
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeMenu = () => setMobileOpen(false);
@@ -90,7 +79,7 @@ export function DashboardSidebar() {
             <div key={group.label} className={styles.navGroup}>
               <p className={styles.navLabel}>{group.label}</p>
               {group.items.map(item => item.children ? (
-                <SectionNavigation key={`${item.href}:${pathname}`} item={item} pathname={pathname} closeMenu={closeMenu} fragment={fragment} />
+                <SectionNavigation key={`${item.href}:${pathname}`} item={item} pathname={pathname} closeMenu={closeMenu} />
               ) : (
                 <SidebarLink key={item.href} item={item} pathname={pathname} closeMenu={closeMenu} />
               ))}

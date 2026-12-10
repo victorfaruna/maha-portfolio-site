@@ -25,20 +25,21 @@ export async function ensureStorageBucket(storage: ReturnType<typeof createServe
   }
 }
 
-export function createPageStore<T>({ bucket, path, tag, limit, defaults, parse }: {
+export function createPageStore<T>({ bucket, path, tag, limit, defaults, parse, readMissing }: {
   bucket: string;
   path: string;
   tag: string;
   limit: number;
   defaults: T;
   parse: (value: unknown) => T;
+  readMissing?: (timeout: number) => Promise<T>;
 }) {
   async function read(timeout = 10_000): Promise<T> {
     const { data, error } = await createServerClient().storage.from(bucket).download(path, {}, {
       cache: 'no-store', signal: AbortSignal.timeout(timeout),
     });
     if (error) {
-      if (isMissingStorageObject(error)) return defaults;
+      if (isMissingStorageObject(error)) return readMissing ? readMissing(timeout) : defaults;
       throw error;
     }
     if (data.size > limit) throw new Error('Page content exceeds the storage limit.');

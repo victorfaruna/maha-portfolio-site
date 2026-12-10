@@ -26,6 +26,10 @@ export const publicPages = {
     description:
       "Explore Maha Jouini’s research, policy briefs, academic papers and articles on responsible AI, digital sovereignty, ethics and inclusion.",
   },
+  "/in-action": {
+    title: "In Action | Maha Jouini",
+    description: "See Maha Jouini's work in action through responsible AI initiatives, research, global policy dialogues and advocacy.",
+  },
   "/speaking": {
     title: "Speaking & Media | Maha Jouini",
     description:
