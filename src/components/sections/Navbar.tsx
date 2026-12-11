@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ArrowRight, ChevronRight, Menu, X } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import styles from "./navbar.module.css";
 
 type NavLink = { name: string; href: string };
 const navLinks: NavLink[] = [
@@ -28,6 +29,9 @@ interface NavbarProps {
 export function Navbar({ solid = false, noBorder = false, mobileMenuFont = "sans" }: NavbarProps = {}) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const menuId = useId();
+  const menuRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -37,6 +41,16 @@ export function Navbar({ solid = false, noBorder = false, mobileMenuFont = "sans
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const desktop = window.matchMedia("(min-width: 1280px)");
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) menuRef.current?.close();
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, [mobileMenuOpen]);
+
   const isSolid = solid || scrolled;
   const desktopLinkClass = cn(
     "whitespace-nowrap text-sm font-semibold tracking-wide transition-colors flex items-center gap-1",
@@ -44,10 +58,17 @@ export function Navbar({ solid = false, noBorder = false, mobileMenuFont = "sans
   );
   const desktopLinkStyle = { textShadow: isSolid ? "none" : "0px 1px 3px rgba(0,0,0,0.6)" };
   const mobileLinkClass = cn(
-    "w-full text-left text-2xl text-foreground hover:text-accent transition-colors flex items-center justify-between gap-2 py-4 border-b border-border/50",
+    styles.mobileLink,
     mobileMenuFont === "sans" ? "font-sans" : "font-serif"
   );
-  const closeMobileMenu = () => setMobileMenuOpen(false);
+  const closeMobileMenu = () => menuRef.current?.close();
+
+  function openMobileMenu() {
+    const menu = menuRef.current;
+    if (!menu || menu.open) return;
+    menu.showModal();
+    setMobileMenuOpen(true);
+  }
 
   return (
     <header
@@ -80,51 +101,57 @@ export function Navbar({ solid = false, noBorder = false, mobileMenuFont = "sans
         </nav>
 
         {/* Mobile Toggle */}
-        <div className="flex xl:hidden justify-end items-center mr-2 -mt-10 sm:-mt-8">
+        <div className="flex xl:hidden justify-end items-center mr-2 -mt-6 sm:-mt-8">
           <button
-            className={cn("p-2 transition-colors", isSolid ? "text-foreground" : "text-white")}
-            onClick={() => setMobileMenuOpen(true)}
+            type="button"
+            className={cn(styles.menuTrigger, isSolid ? styles.solidTrigger : styles.transparentTrigger)}
+            onClick={openMobileMenu}
             aria-label="Open menu"
+            aria-haspopup="dialog"
+            aria-controls={menuId}
+            aria-expanded={mobileMenuOpen}
           >
-            <Menu className="w-6 h-6 sm:w-7 sm:h-7" style={{ filter: isSolid ? "none" : "drop-shadow(0px 2px 4px rgba(0,0,0,0.5))" }} />
+            <Menu size={22} aria-hidden="true" strokeWidth={1.75} />
           </button>
         </div>
       </div>
 
-      {/* Mobile Nav Drawer */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm"
-              onClick={closeMobileMenu}
-            />
-            <motion.div
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed inset-y-0 right-0 w-[80vw] max-w-sm bg-background z-50 flex flex-col pt-24 px-8 pb-6 overflow-y-auto border-l border-border shadow-2xl"
-            >
-              <button
-                className="absolute top-6 right-6 text-foreground hover:text-accent transition-colors p-2"
-                onClick={closeMobileMenu}
-                aria-label="Close menu"
-              >
-                <X className="w-7 h-7" />
-              </button>
-              <nav aria-label="Mobile navigation" className="flex flex-col gap-2 mt-8 w-full items-start">
-                {navLinks.map(link => (
-                  <Link key={link.name} href={link.href} onClick={closeMobileMenu} className={mobileLinkClass}>{link.name}</Link>
-                ))}
-              </nav>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      <dialog
+        ref={menuRef}
+        id={menuId}
+        aria-label="Site menu"
+        className={styles.mobileDrawer}
+        onClose={() => setMobileMenuOpen(false)}
+        onClick={event => { if (event.target === event.currentTarget) closeMobileMenu(); }}
+      >
+        <div className={styles.drawerContent}>
+          <div className={styles.drawerHeader}>
+            <span className={styles.drawerBrand}>Maha Jouini</span>
+            <button type="button" className={styles.closeButton} onClick={closeMobileMenu} aria-label="Close menu">
+              <X size={22} aria-hidden="true" strokeWidth={1.75} />
+            </button>
+          </div>
+          <nav aria-label="Mobile navigation" className={styles.mobileNavigation}>
+            {navLinks.map(link => {
+              const current = pathname === link.href ? "page"
+                : link.href !== "/" && pathname.startsWith(link.href + "/") ? "location" : undefined;
+              const work = link.href === "/work";
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={closeMobileMenu}
+                  aria-current={current}
+                  className={cn(mobileLinkClass, work && styles.workLink)}
+                >
+                  <span>{link.name}</span>
+                  {work ? <ArrowRight size={18} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </dialog>
     </header>
   );
 }
