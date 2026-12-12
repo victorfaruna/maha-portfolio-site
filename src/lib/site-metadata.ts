@@ -7,31 +7,31 @@ export const SOCIAL_IMAGE_URL = `${SITE_URL}${SOCIAL_IMAGE_PATH}`;
 
 export const publicPages = {
   "/": {
-    title: "Maha Jouini | AI Thought Leader & Pan-African Advocate",
+    title: "Maha Jouini | AI Governance & Responsible AI in Africa",
     description:
-      "Personal portfolio of Maha Jouini, an AI thought leader, researcher, and Pan-African advocate working at the intersection of artificial intelligence, ethics, public policy, and human development.",
+      "Maha Jouini is an AI governance expert, researcher and author advancing responsible AI, digital rights and inclusive technology in Africa and the Global South.",
   },
   "/about": {
-    title: "About | Maha Jouini",
+    title: "About Maha Jouini | AI Governance Expert, Founder & Author",
     description:
       "Meet Maha Jouini, an AI governance expert, technologist, author and founder of HIKMA AI and CHIFAA, advancing responsible technology across Africa and the Global South.",
   },
   "/ai-solutions": {
-    title: "AI Solutions | Maha Jouini",
+    title: "Responsible AI Solutions | HIKMA AI & CHIFAA | Maha Jouini",
     description:
       "Explore Maha Jouini’s responsible AI initiatives, including HIKMA AI and CHIFAA, and services connecting technology, governance, health and inclusion.",
   },
   "/research": {
-    title: "Research & Publications | Maha Jouini",
+    title: "AI Policy Research & Publications | Maha Jouini",
     description:
       "Explore Maha Jouini’s research, policy briefs, academic papers and articles on responsible AI, digital sovereignty, ethics and inclusion.",
   },
   "/in-action": {
-    title: "In Action | Maha Jouini",
+    title: "In Action | AI Initiatives & Policy Engagement | Maha Jouini",
     description: "See Maha Jouini's work in action through responsible AI initiatives, research, global policy dialogues and advocacy.",
   },
   "/speaking": {
-    title: "Speaking & Media | Maha Jouini",
+    title: "AI Governance Speaking & Media | Maha Jouini",
     description:
       "Keynote addresses, panel moderation, media features, and public voice on AI governance, digital sovereignty, and Africa’s technological future.",
   },
@@ -53,14 +53,17 @@ export const publicPages = {
   "/courses": {
     title: "Courses | Maha Jouini",
     description: "Courses by Maha Jouini. New content coming soon.",
+    noIndex: true,
   },
   "/podcast": {
     title: "Podcast | Maha Jouini",
     description: "The Maha Jouini podcast. New content coming soon.",
+    noIndex: true,
   },
   "/quotes": {
     title: "Quotes | Maha Jouini",
     description: "Quotes and reflections from Maha Jouini. New content coming soon.",
+    noIndex: true,
   },
 } as const;
 
@@ -99,8 +102,15 @@ function createMetadata(path: string, title: string, description: string) {
 }
 
 export function getPageMetadata(path: keyof typeof publicPages): Metadata {
-  const { title, description } = publicPages[path];
-  return createMetadata(path, title, description);
+  const page = publicPages[path];
+  return {
+    ...createMetadata(path, page.title, page.description),
+    ...("noIndex" in page ? { robots: { index: false } } : {}),
+  };
+}
+
+export function getArticlePath(slug: string) {
+  return `/research/${encodeURIComponent(slug)}`;
 }
 
 type ArticleMetadata = {
@@ -118,7 +128,7 @@ export function getArticleMetadata(article: ArticleMetadata, requestedSlug: stri
   const title = `${article.title} | ${SITE_NAME}`;
   const description = article.excerpt?.replace(/\s+/g, " ").trim()
     || `Read ${article.title} by ${SITE_NAME}.`;
-  const metadata = createMetadata(`/research/${encodeURIComponent(slug)}`, title, description);
+  const metadata = createMetadata(getArticlePath(slug), title, description);
 
   return {
     ...metadata,

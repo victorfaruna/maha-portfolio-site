@@ -49,7 +49,8 @@ export async function generateMetadata({
     notFound();
   }
 
-  return getArticleMetadata(pub, slug);
+  const metadata = getArticleMetadata(pub, slug);
+  return pub.content ? metadata : { ...metadata, robots: { index: false } };
 }
 
 export default async function PublicationArticlePage({

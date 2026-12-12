@@ -8,6 +8,14 @@ const nextConfig: NextConfig = {
   // Keep share metadata in <head> even for social apps using an unrecognized
   // crawler or browser user agent; their preview fetchers may not run JavaScript.
   htmlLimitedBots: /.*/,
+  async headers() {
+    return [
+      {
+        source: "/dashboard/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+    ];
+  },
   experimental: {
     // Persistent cache compaction stalls requests on this development filesystem.
     turbopackFileSystemCacheForDev: false,

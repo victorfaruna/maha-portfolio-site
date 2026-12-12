@@ -110,6 +110,7 @@ export async function createPublication(
   if (error) return { error: error.message };
 
   revalidatePath('/research');
+  revalidatePath('/sitemap.xml');
   redirect('/dashboard/publications?flash=created');
 }
 
@@ -159,6 +160,7 @@ export async function updatePublication(
   if (error) return { error: error.message };
 
   revalidatePath('/research');
+  revalidatePath('/sitemap.xml');
   if (slug) revalidatePath(`/research/${slug}`);
   redirect('/dashboard/publications?flash=updated');
 }
@@ -183,5 +185,6 @@ export async function deletePublication(id: string): Promise<{ error?: string }>
   if (error) return { error: error.message };
 
   revalidatePath('/research');
+  revalidatePath('/sitemap.xml');
   return {};
 }

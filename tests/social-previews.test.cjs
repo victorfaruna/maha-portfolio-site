@@ -173,10 +173,11 @@ function articlePage(rows) {
 }
 
 test('dynamic article metadata reads the selected publication and does not fetch every row on an exact match', async () => {
-  const fixture = articlePage([article]);
+  const fixture = articlePage([{...article, content: {type: 'doc'}}]);
   const result = await fixture.page.generateMetadata({params: Promise.resolve({slug: article.slug})});
   assert.equal(result.openGraph.title, `${article.title} | Maha Jouini`);
   assert.equal(result.openGraph.images[0].url, metadata.SOCIAL_IMAGE_URL);
+  assert.equal(result.robots, undefined);
   assert.equal(fixture.queryCount(), 1);
 });
 
@@ -184,9 +185,51 @@ test('legacy article URLs still resolve and unknown articles produce a 404', asy
   const fixture = articlePage([{...article, slug: null}]);
   const result = await fixture.page.generateMetadata({params: Promise.resolve({slug: 'responsible-ai-digital-sovereignty'})});
   assert.equal(result.openGraph.type, 'article');
+  assert.deepEqual(result.robots, {index: false});
   assert.equal(fixture.queryCount(), 2);
   const missing = articlePage([]);
   await assert.rejects(missing.page.generateMetadata({params: Promise.resolve({slug: 'missing'})}), error => error.status === 404);
+});
+
+test('the sitemap lists canonical public pages and research with article content', async () => {
+  const rows = [
+    {...article, slug: 'سياسات-الذكاء', content: {type: 'doc'}},
+    {title: 'Older article', slug: null, updated_at: 'invalid', content: {type: 'doc'}},
+    {title: 'Coming soon', slug: 'coming-soon', updated_at: article.updated_at, content: null},
+  ];
+  const { default: sitemap } = load('src/app/sitemap.ts', {
+    '@/lib/supabase/server': {createAnonServerClient: () => ({
+      from(table) {
+        assert.equal(table, 'publications');
+        return {
+          select() { return this; },
+          not(...filter) { assert.deepEqual(filter, ['content', 'is', null]); return this; },
+          order() { return this; },
+          async returns() { return { data: rows.filter(row => row.content), error: null }; },
+        };
+      },
+    })},
+  });
+  const entries = await sitemap();
+  const paths = entries.map(entry => new URL(entry.url).pathname);
+  assert.equal(new Set(paths).size, paths.length);
+  for (const route of ['/', '/about', '/ai-solutions', '/in-action', '/research', '/speaking', '/awards', '/work', '/books']) {
+    assert.ok(paths.includes(route), route);
+    assert.equal(metadata.getPageMetadata(route).robots, undefined, route);
+  }
+  for (const route of ['/courses', '/podcast', '/quotes']) {
+    assert.ok(!paths.includes(route), route);
+    assert.deepEqual(metadata.getPageMetadata(route).robots, {index: false}, route);
+  }
+  const articlePath = `/research/${encodeURIComponent(rows[0].slug)}`;
+  assert.equal(entries.find(entry => entry.url.endsWith(articlePath)).lastModified.toISOString(), '2026-10-01T12:00:00.000Z');
+  assert.ok(paths.includes('/research/older-article'));
+  assert.ok(!paths.includes('/research/coming-soon'));
+  assert.ok(!paths.some(route => route.startsWith('/dashboard')));
+  assert.deepEqual(load('src/app/robots.ts').default(), {
+    rules: { userAgent: '*', allow: '/' },
+    sitemap: 'https://mahajouini.net/sitemap.xml',
+  });
 });
 
 test('LinkedIn, Facebook and X receive the exact URL after one decode', () => {
