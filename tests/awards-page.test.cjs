@@ -52,9 +52,9 @@ const html = renderToStaticMarkup(React.createElement(loaded.exports.default, { 
 const text = html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
 
 test('renders every supplied recognition and the separately verified UNESCO programme', () => {
-  assert.equal((html.match(/<article\b/g) || []).length, 11);
+  assert.equal((html.match(/<article\b/g) || []).length, 12);
   for (const title of [
-    'She Shapes AI', 'Global Awards', 'UNESCO MENA Top 20 Women Change Makers',
+    'She Shapes AI', 'Global Awards', 'Emerging Technologies Impact Award', 'UNESCO MENA Top 20 Women Change Makers',
     'Google Women Techmakers Ambassador', 'Microsoft Elevate Changemaker Fellowship',
     'UNESCO Intercultural Leadership Programme',
     'Stanford Ethics, Technology & Public Policy Practitioner Program',
@@ -70,12 +70,13 @@ test('renders every supplied recognition and the separately verified UNESCO prog
   assert.ok(!text.includes('2011'), 'Do not reintroduce unsupported journey statistics');
 });
 
-test('includes all three official source links with secure new-tab behavior', () => {
+test('includes the official source links with secure new-tab behavior', () => {
   const links = [...html.matchAll(/<a\b[^>]+>/g)].map(m => m[0]);
   for (const href of [
     'https://www.unesco.org/en/interculturaldialogue/youthforpeace/maha-jouini',
     'https://www.sheshapes.ai/202526-awards/thought-leadership-in-ai-winner',
     'https://ms-elevate.caribou.global/meet-the-fellows/',
+    defaultAwardsContent.recognition.featured[0].href,
   ]) {
     const link = links.find(tag => tag.includes(`href="${href}"`));
     assert.ok(link, href);
@@ -122,11 +123,23 @@ test('uses local photographs and the complete official winner graphic with alt t
     assert.ok(defaultsSource.includes(`/images/awards-fellowships/${name}`));
   }
   const images = [...html.matchAll(/<img\b[^>]+>/g)].map(m => m[0]);
-  assert.equal(images.length, 4);
+  assert.equal(images.length, 5);
   assert.ok(images.every(tag => /alt="[^"]+"/.test(tag)));
   const winner = images.find(tag => tag.includes('Official She Shapes'));
   assert.ok(winner.includes('width="1080" height="1080"'));
   assert.ok(!winner.includes('object-cover'), 'Keep the official announcement uncropped');
+});
+
+test('The List Awards card displays the supplied photo uncropped in the awards section', () => {
+  const card = html.match(/<article\b[^>]*id="the-list-awards"[^>]*>[\s\S]*?<\/article>/)?.[0];
+  const award = defaultAwardsContent.recognition.featured[0];
+  assert.ok(card);
+  assert.ok(html.indexOf('id="recognition"') < html.indexOf(card));
+  assert.ok(html.indexOf(card) < html.indexOf('id="fellowships"'));
+  assert.ok(card.includes(encodeURIComponent(award.image.src)));
+  assert.ok(card.includes(award.image.alt));
+  assert.match(card, /object-contain/);
+  assert.ok(fs.statSync(path.resolve(__dirname, '../public' + award.image.src)).size > 100000);
 });
 
 test('each featured programme has its own profile image, linked source and responsive layout', () => {

@@ -42,6 +42,24 @@ export const defaultAwardsContent = {
       imageAlt: "Official She Shapes AI 2025/26 Global Awards graphic naming Maha Jouini the Thought Leadership in AI winner",
       caption: "Winner announcement · She Shapes AI"
     },
+    featured: [
+      {
+        id: "the-list-awards",
+        title: "Emerging Technologies Impact Award",
+        role: "Winner",
+        period: "2026",
+        initiative: "The List Awards",
+        description: "Recognised at The List Awards in Harare for advancing responsible AI shaped by the needs and experiences of African and Arab communities.",
+        href: "https://thelist.identitiesmedia.com/maha-jouini-wins-emerging-technologies-impact-award-at-the-list-awards-2026/",
+        linkLabel: "Read the award announcement",
+        image: {
+          src: "/images/awards-fellowships/the-list-awards-maha-jouini.jpg",
+          alt: "Maha Jouini holding her trophy with three guests at The List Awards",
+          fit: "contain",
+          focus: "50"
+        }
+      }
+    ] as FeaturedRecognition[],
     items: [
       {
         id: "unesco-mena",

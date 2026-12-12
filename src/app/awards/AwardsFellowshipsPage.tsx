@@ -32,7 +32,7 @@ function SourceLink({
   );
 }
 
-function FeaturedProgramme({ item }: { item: FeaturedRecognition }) {
+function FeaturedProgramme({ item, award = false }: { item: FeaturedRecognition; award?: boolean }) {
   const containsImage = item.image.fit === "contain";
   const frame = `relative block aspect-[3/2] w-full overflow-hidden ${containsImage ? "bg-white" : "bg-brand-navy"}`;
   const artwork = (
@@ -41,13 +41,22 @@ function FeaturedProgramme({ item }: { item: FeaturedRecognition }) {
       alt={item.image.alt}
       unoptimized={unoptimizedHomeImage(item.image.src)}
       fill
-      sizes="(min-width: 1440px) 624px, (min-width: 768px) 44vw, (min-width: 640px) calc(100vw - 80px), calc(100vw - 48px)"
+      sizes={award
+        ? "(min-width: 1440px) 704px, (min-width: 1024px) 50vw, (min-width: 640px) calc(100vw - 80px), calc(100vw - 48px)"
+        : "(min-width: 1440px) 624px, (min-width: 768px) 44vw, (min-width: 640px) calc(100vw - 80px), calc(100vw - 48px)"}
       className={containsImage ? "object-contain" : "object-cover"}
       style={{ objectPosition: `50% ${item.image.focus}%` }}
     />
   );
   return (
-    <article className="flex h-full min-w-0 flex-col border border-brand-navy/15 bg-brand-soft-blue/40" data-featured-programme>
+    <article
+      id={award ? item.id : undefined}
+      className={award
+        ? "grid min-w-0 scroll-mt-32 items-center border border-brand-navy/15 bg-white lg:scroll-mt-52 lg:grid-cols-[1.1fr_0.9fr]"
+        : "flex h-full min-w-0 flex-col border border-brand-navy/15 bg-brand-soft-blue/40"}
+      data-featured-award={award ? "" : undefined}
+      data-featured-programme={award ? undefined : ""}
+    >
       {item.href ? (
         <a
           href={item.href}
@@ -59,7 +68,7 @@ function FeaturedProgramme({ item }: { item: FeaturedRecognition }) {
           {artwork}
         </a>
       ) : <div className={frame}>{artwork}</div>}
-      <div className="flex flex-1 flex-col p-6 sm:p-8">
+      <div className={award ? "min-w-0 p-6 sm:p-8 lg:p-10" : "flex flex-1 flex-col p-6 sm:p-8"}>
         <p className="mb-3 text-xs font-semibold leading-relaxed tracking-wide text-brand-navy/70">
           {item.role}{item.period && <> · {item.period}</>}{item.initiative && <> · {item.initiative}</>}
         </p>
@@ -185,6 +194,12 @@ export default function AwardsFellowshipsPage({ content }: { content: AwardsCont
               {lead.caption && <figcaption className="mt-3 text-xs leading-relaxed text-white/65">{lead.caption}</figcaption>}
             </figure>
           </article>
+
+          {recognition.featured.length > 0 && (
+            <div className="mt-6 grid gap-6">
+              {recognition.featured.map(item => <FeaturedProgramme key={item.id} item={item} award />)}
+            </div>
+          )}
 
           {recognition.items.length > 0 && (
             <div className="mt-6 grid gap-x-12 md:grid-cols-2 lg:gap-x-20">

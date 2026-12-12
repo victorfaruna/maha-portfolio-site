@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { saveAwardsContent } from '@/app/actions/awards';
 import type { AwardsContent, FeaturedRecognition, Recognition } from '@/app/awards/content';
-import { AWARDS_ENTRY_LIMIT, FEATURED_FELLOWSHIP_LIMIT, awardsFields } from '@/lib/awards-content';
+import { AWARDS_ENTRY_LIMIT, FEATURED_ENTRY_LIMIT, awardsFields } from '@/lib/awards-content';
 import { inputClass } from '../_components/FormField';
 import { EditorSection, ListControls, PageFields, TextField, type Upload } from '../_components/PageEditorFields';
 import { PageEditorForm, usePageEditor } from '../_components/PageEditorForm';
@@ -17,7 +17,7 @@ function newFeatured(): FeaturedRecognition {
   return { ...newRecognition(), image: { src: '', alt: '', fit: 'contain', focus: '50' } };
 }
 
-function RecognitionList<T extends Recognition>({ items, update, upload, uploading, addLabel, limit, createItem, extra }: {
+type RecognitionListProps<T extends Recognition> = {
   items: T[];
   update: (apply: (items: T[]) => T[]) => void;
   upload: Upload;
@@ -26,7 +26,9 @@ function RecognitionList<T extends Recognition>({ items, update, upload, uploadi
   limit: number;
   createItem: () => T;
   extra?: (item: T, change: (apply: (item: T) => T) => void) => ReactNode;
-}) {
+};
+
+function RecognitionList<T extends Recognition>({ items, update, upload, uploading, addLabel, limit, createItem, extra }: RecognitionListProps<T>) {
   return (
     <>
       {items.map((item, index) => {
@@ -50,6 +52,26 @@ function RecognitionList<T extends Recognition>({ items, update, upload, uploadi
   );
 }
 
+function FeaturedList(props: Omit<RecognitionListProps<FeaturedRecognition>, 'limit' | 'createItem' | 'extra'>) {
+  return (
+    <RecognitionList {...props} limit={FEATURED_ENTRY_LIMIT} createItem={newFeatured}
+      extra={(item, change) => (
+        <>
+          <PageFields fields={awardsFields.image} values={item.image} upload={props.upload} change={(key, value) => change(entry => ({ ...entry, image: { ...entry.image, [key]: value } }))} />
+          <label className="grid gap-1.5">
+            Photo fit
+            <select className={inputClass} value={item.image.fit} onChange={event => {
+              const fit = event.target.value === 'cover' ? 'cover' : 'contain';
+              change(entry => ({ ...entry, image: { ...entry.image, fit } }));
+            }}>
+              <option value="contain">Show the entire image</option><option value="cover">Fill the frame</option>
+            </select>
+          </label>
+        </>
+      )} />
+  );
+}
+
 export function AwardsEditor({ initial }: { initial: AwardsContent }) {
   const { content, setContent, form, upload } = usePageEditor(initial, saveAwardsContent);
   const { hero, recognition, fellowships } = content;
@@ -68,26 +90,15 @@ export function AwardsEditor({ initial }: { initial: AwardsContent }) {
         <TextField label="Awards section heading" value={recognition.heading} onChange={heading => update('recognition', current => ({ ...current, heading }))} />
         <PageFields fields={awardsFields.lead} values={recognition.lead} upload={upload} change={(key, value) => update('recognition', current => ({ ...current, lead: { ...current.lead, [key]: value } }))} />
       </EditorSection>
+      <EditorSection title="Award photos">
+        <FeaturedList items={recognition.featured} update={apply => update('recognition', current => ({ ...current, featured: apply(current.featured) }))} addLabel="Add award photo" {...media} />
+      </EditorSection>
       <EditorSection title="Additional recognition">
         <RecognitionList items={recognition.items} update={apply => update('recognition', current => ({ ...current, items: apply(current.items) }))} addLabel="Add recognition" limit={AWARDS_ENTRY_LIMIT} createItem={newRecognition} {...media} />
       </EditorSection>
       <EditorSection title="Featured fellowships">
         <PageFields fields={awardsFields.section} values={fellowships} upload={upload} change={(key, value) => update('fellowships', current => ({ ...current, [key]: value }))} />
-        <RecognitionList items={fellowships.featured} update={apply => update('fellowships', current => ({ ...current, featured: apply(current.featured) }))} addLabel="Add featured fellowship" limit={FEATURED_FELLOWSHIP_LIMIT} createItem={newFeatured} {...media}
-          extra={(item, change) => (
-            <>
-              <PageFields fields={awardsFields.image} values={item.image} upload={upload} change={(key, value) => change(entry => ({ ...entry, image: { ...entry.image, [key]: value } }))} />
-              <label className="grid gap-1.5">
-                Photo fit
-                <select className={inputClass} value={item.image.fit} onChange={event => {
-                  const fit = event.target.value === 'cover' ? 'cover' : 'contain';
-                  change(entry => ({ ...entry, image: { ...entry.image, fit } }));
-                }}>
-                  <option value="contain">Show the entire image</option><option value="cover">Fill the frame</option>
-                </select>
-              </label>
-            </>
-          )} />
+        <FeaturedList items={fellowships.featured} update={apply => update('fellowships', current => ({ ...current, featured: apply(current.featured) }))} addLabel="Add featured fellowship" {...media} />
       </EditorSection>
       <EditorSection title="Fellowships and leadership programmes">
         <RecognitionList items={fellowships.items} update={apply => update('fellowships', current => ({ ...current, items: apply(current.items) }))} addLabel="Add fellowship" limit={AWARDS_ENTRY_LIMIT} createItem={newRecognition} {...media} />

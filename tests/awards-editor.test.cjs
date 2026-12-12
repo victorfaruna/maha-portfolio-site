@@ -16,14 +16,17 @@ function load(file, dependencies = {}) {
 }
 
 const { defaultAwardsContent } = load('src/app/awards/content.ts');
-const schema = load('src/lib/awards-content.ts', { './home-content': load('src/lib/home-content.ts') });
+const schema = load('src/lib/awards-content.ts', {
+  '@/app/awards/content': { defaultAwardsContent },
+  './home-content': load('src/lib/home-content.ts'),
+});
 
 function fixture(authorized) {
   const activity = [];
   const action = load('src/app/actions/awards.ts', {
     '@/lib/admin-session': { isAdminSession: async () => authorized },
     '@/lib/awards-content': schema,
-    '@/lib/awards-storage': { AWARDS_CONTENT_TAG: 'published-awards-page', writeAwardsContent: async value => activity.push(value) },
+    '@/lib/awards-storage': { AWARDS_CONTENT_TAG: 'published-awards-page-v2', writeAwardsContent: async value => activity.push(value) },
     'next/cache': { updateTag: tag => activity.push(tag), revalidatePath: route => activity.push(route) },
   });
   return { ...action, activity };
@@ -35,12 +38,24 @@ function submission(content) {
   return form;
 }
 
-test('Awards & Fellowships defaults preserve the eleven current entries and source links', () => {
+test('Awards & Fellowships defaults include the new award alongside the existing entries', () => {
   assert.deepEqual(schema.parseAwardsContent(defaultAwardsContent), defaultAwardsContent);
   const { recognition, fellowships } = defaultAwardsContent;
-  assert.equal(1 + recognition.items.length + fellowships.featured.length + fellowships.items.length, 11);
+  assert.equal(1 + recognition.featured.length + recognition.items.length + fellowships.featured.length + fellowships.items.length, 12);
   assert.match(recognition.lead.href, /sheshapes\.ai/);
   assert.deepEqual(fellowships.featured.map(entry => entry.image.fit), ['contain', 'contain']);
+});
+
+test('older saved awards receive the List Awards photo and retain their edited content', () => {
+  const saved = structuredClone(defaultAwardsContent);
+  delete saved.recognition.featured;
+  saved.recognition.lead.location = 'Saved ceremony venue';
+  const migrated = schema.parseAwardsContent(saved);
+  assert.equal(migrated.recognition.lead.location, 'Saved ceremony venue');
+  assert.deepEqual(migrated.recognition.featured, defaultAwardsContent.recognition.featured);
+  assert.deepEqual(migrated.fellowships, saved.fellowships);
+  saved.recognition.featured = [];
+  assert.deepEqual(schema.parseAwardsContent(saved).recognition.featured, []);
 });
 
 test('awards validation rejects unsafe links, incomplete sources, duplicate IDs and invalid photo settings', () => {
@@ -64,9 +79,10 @@ test('the Awards action saves the edited document and revalidates the public pag
   const context = fixture(true);
   const content = structuredClone(defaultAwardsContent);
   content.recognition.lead.location = 'Updated venue';
+  content.recognition.featured[0].image.alt = 'Updated award photo description';
   content.fellowships.items.reverse();
   assert.deepEqual(await context.saveAwardsContent({}, submission(content)), { saved: true });
-  assert.deepEqual(context.activity, [content, 'published-awards-page', '/awards']);
+  assert.deepEqual(context.activity, [content, 'published-awards-page-v2', '/awards']);
 });
 
 test('anonymous requests cannot save Awards & Fellowships', async () => {

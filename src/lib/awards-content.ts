@@ -1,10 +1,10 @@
-import type { AwardsContent, FeaturedRecognition, Recognition } from '@/app/awards/content';
+import { defaultAwardsContent, type AwardsContent, type FeaturedRecognition, type Recognition } from '@/app/awards/content';
 import { isHomeUrl } from './home-content';
 import type { PageContentField } from './page-editor-state';
 
 export const AWARDS_CONTENT_LIMIT = 150_000;
 export const AWARDS_ENTRY_LIMIT = 24;
-export const FEATURED_FELLOWSHIP_LIMIT = 12;
+export const FEATURED_ENTRY_LIMIT = 12;
 
 const focusHint = 'Enter 0 for the top, 50 for the centre, or 100 for the bottom.';
 const sourceHint = 'Fill in the destination and label together, or leave both empty.';
@@ -30,7 +30,7 @@ export const awardsFields = {
     href: { label: 'Source link', kind: 'link', optional: true, hint: sourceHint }, linkLabel: { label: 'Source link label', optional: true },
   },
   image: {
-    src: { label: 'Fellowship photo', kind: 'image' }, alt: { label: 'Photo description' }, focus: { label: 'Photo crop focus', hint: focusHint },
+    src: { label: 'Entry photo', kind: 'image' }, alt: { label: 'Photo description' }, focus: { label: 'Photo crop focus', hint: focusHint },
   },
 } as const satisfies Record<string, Record<string, PageContentField>>;
 
@@ -69,6 +69,15 @@ function recognition(data: Record<string, unknown>): Recognition {
   return item;
 }
 
+function featuredRecognition(entry: Record<string, unknown>): FeaturedRecognition {
+  const image = record(entry.image);
+  const copy = fields(image, awardsFields.image);
+  const fit = image.fit;
+  if (fit !== 'contain' && fit !== 'cover') throw new Error('Choose a valid image fit for the featured entry.');
+  verifyFocus(copy.focus, 'Photo crop focus');
+  return { ...recognition(entry), image: { ...copy, fit } };
+}
+
 function entries<T extends Recognition>(data: unknown, label: string, max: number, parse: (entry: Record<string, unknown>) => T) {
   if (!Array.isArray(data) || data.length > max) throw new Error(`Use at most ${max} entries in ${label}.`);
   const items = data.map(item => parse(record(item)));
@@ -87,17 +96,20 @@ export function parseAwardsContent(value: unknown): AwardsContent {
 
   return {
     hero,
-    recognition: { heading: text(awards.heading, 'Awards section heading'), lead, items: entries(awards.items, 'Awards & recognition', AWARDS_ENTRY_LIMIT, recognition) },
+    recognition: {
+      heading: text(awards.heading, 'Awards section heading'),
+      lead,
+      featured: entries(
+        awards.featured === undefined ? defaultAwardsContent.recognition.featured : awards.featured,
+        'Featured recognition',
+        FEATURED_ENTRY_LIMIT,
+        featuredRecognition,
+      ),
+      items: entries(awards.items, 'Awards & recognition', AWARDS_ENTRY_LIMIT, recognition),
+    },
     fellowships: {
       ...fields(fellowships, awardsFields.section),
-      featured: entries(fellowships.featured, 'Featured fellowships', FEATURED_FELLOWSHIP_LIMIT, (entry): FeaturedRecognition => {
-        const image = record(entry.image);
-        const copy = fields(image, awardsFields.image);
-        const fit = image.fit;
-        if (fit !== 'contain' && fit !== 'cover') throw new Error('Choose a valid image fit for the featured fellowship.');
-        verifyFocus(copy.focus, 'Fellowship photo crop focus');
-        return { ...recognition(entry), image: { ...copy, fit } };
-      }),
+      featured: entries(fellowships.featured, 'Featured fellowships', FEATURED_ENTRY_LIMIT, featuredRecognition),
       items: entries(fellowships.items, 'Fellowships & leadership', AWARDS_ENTRY_LIMIT, recognition),
     },
   };
